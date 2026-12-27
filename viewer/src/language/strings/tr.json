@@ -148,6 +148,7 @@
  "Get it": "İndir",
  "Get {0}": "İndir: {0}",
  "Getting examples for {0}": "{0} için örnekler indiriliyor",
+ "Getting older release notes. This can take a few minutes.": "Eski sürüm notları alınıyor. Bu işlem birkaç dakika sürebilir.",
  "Getting ready": "Hazırlanıyor",
  "Getting the Roblox documentation": "Roblox belgeleri indiriliyor",
  "Getting the documentation": "Belgeler indiriliyor",
@@ -227,6 +228,7 @@
  "More about it": "Daha fazla bilgi",
  "More code examples follow with the next update.": "Sonraki güncellemeyle daha fazla kod örneği gelecek.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "İndirilen verilerin büyük bölümü eksik olduğu için kayıtlı kopya korundu. Daha sonra yeniden deneyin.",
+ "Needs {0}.": "{0} gerekir.",
  "Newer release": "Daha yeni sürüm",
  "Next": "Sonraki",
  "Next corner": "Sonraki köşe",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} video",
  "{0} was removed from this computer": "{0} bu bilgisayardan kaldırıldı",
  "{0}, and {1} it needs": "{0}, ayrıca gereken {1}",
- "{0}, and {1} they need": "{0}, ayrıca gereken {1}",
- "Needs {0}.": "{0} gerekir."
+ "{0}, and {1} they need": "{0}, ayrıca gereken {1}"
 }

@@ -1,6 +1,7 @@
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { host, message, type Change, type Delta, type Ref } from "./api";
 import { locale } from "./language/locale";
-import { amount, groupChanged, groupChanges, splitChanges, title, type ApiChanges } from "./logic";
+import { amount, groupChanged, groupChanges, groupReleases, splitChanges, title, type ApiChanges } from "./logic";
 import type { Look } from "./icons/pick";
 import { Inline } from "./Prose";
 import { Translated } from "./language/LanguageSettings";
@@ -13,7 +14,7 @@ export function NewsPage() {
   const filter = (route.filter ?? "").trim();
   const at = Math.max(0, items.findIndex((r) => r.release === route.release));
   const current = items[at];
-  const pick = (release: number | undefined) => release && patch({ release, open: route.open?.filter((it) => it === "all:releases") ?? [] });
+  const pick = (release: number | undefined) => release && patch({ release, filter: undefined, open: [] });
   if (!read.data) return <><h1>What's new</h1><Waiting of={read} rows={9} /></>;
   if (!current)
     return (
@@ -35,22 +36,71 @@ export function NewsPage() {
       </div>
       <Translated />
       <div className="split">
-        <aside aria-label="Releases" onKeyDown={(e) => walk(e, '[data-ui="release"]')}>
-          <div className="field">
-            <Icon name="search" />
-            <input data-ui="release-filter" inputMode="numeric" aria-label="Find a release" placeholder="Release" value={route.filter ?? ""} onChange={(e) => patch({ filter: e.target.value })} />
-          </div>
-          <div className="release-list">
-            <Capped name="releases" items={items.filter((r) => String(r.release).includes(filter))} limit={24}>
-              {(r) => <button type="button" key={r.release} className="choice" data-ui="release" data-name={r.release} aria-pressed={r.release === current.release} onClick={() => pick(r.release)}>{r.release}</button>}
-            </Capped>
-            {!items.some((r) => String(r.release).includes(filter)) && <p className="muted">None with {filter}</p>}
-          </div>
-        </aside>
+        <Releases items={items} current={current.release} filter={filter} pick={pick} />
         <Release release={current.release} />
       </div>
     </div>
   );
+}
+
+/** Hundreds of releases stand in groups of a hundred, and only one group is open. It is the one of the shown release at first. */
+function Releases({ items, current, filter, pick }: { items: { release: number }[]; current: number; filter: string; pick: (release: number) => void }) {
+  const { route, patch } = useUI();
+  const field = useRef<HTMLInputElement>(null);
+  const place = useRef<HTMLElement>(null);
+  const [narrow, setNarrow] = useState(false);
+  // Beside the notes the group of the shown release is open. Above them it would push them down.
+  useEffect(() => {
+    const watch = new ResizeObserver(() => place.current && setNarrow(getComputedStyle(place.current).display === "flex"));
+    watch.observe(place.current!.parentElement!);
+    return () => watch.disconnect();
+  }, []);
+  const groups = groupReleases(items.map((it) => it.release));
+  const chosen = route.open?.find((it) => it.startsWith("group:"));
+  const open = filter ? -1 : chosen ? Number(chosen.slice(6)) : narrow ? -1 : Math.floor(current / 100);
+  const show = (group: number) => patch({ filter: undefined, open: [...(route.open ?? []).filter((it) => !it.startsWith("group:")), `group:${group}`] });
+  const found = filter ? items.map((it) => it.release).filter((n) => String(n).includes(filter)) : [];
+  const grid = (list: number[]) => (
+    <div className="release-grid">
+      {list.map((n) => (
+        <button type="button" key={n} className="choice" data-ui="release" data-name={n} aria-pressed={n === current} onClick={() => { if (filter) field.current?.focus(); pick(n); }}>{n}</button>
+      ))}
+    </div>
+  );
+  return (
+    <aside ref={place} aria-label="Releases" data-filter={!!filter} onKeyDown={(e) => walkGrid(e, '[data-ui="release"]')}>
+      <div className="field">
+        <Icon name="search" />
+        <input ref={field} data-ui="release-filter" inputMode="numeric" aria-label="Find a release" placeholder="Release" value={route.filter ?? ""} onChange={(e) => patch({ filter: e.target.value })} />
+      </div>
+      {filter && (found.length ? grid(found) : <p className="muted">None with {filter}</p>)}
+      <div className="release-groups">
+        {groups.map(({ group, list }) => (
+          <div className="fold" key={group}>
+            <button type="button" className="fold-button" data-ui="release-group" data-name={group} aria-expanded={group === open} onClick={() => show(group === open ? -1 : group)}>
+              <Icon name={group === open ? "down" : "chevron"} />
+              <span translate="no">{list.at(-1)}–{list[0]}</span>
+            </button>
+            {group === open && grid(list)}
+          </div>
+        ))}
+      </div>
+    </aside>
+  );
+}
+
+/** Arrow keys follow what is seen: left and right to the next number, up and down to the next line. */
+function walkGrid(e: KeyboardEvent, selector: string) {
+  const target = e.target as HTMLElement;
+  const sideways = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  const down = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (!target.matches(selector) || (!sideways && !down) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return walk(e, selector);
+  const all = Array.from(target.parentElement!.querySelectorAll<HTMLElement>(selector));
+  const line = all.filter((it) => it.offsetTop === all[0].offsetTop).length;
+  const to = all.indexOf(target) + (sideways ?? down! * line);
+  e.preventDefault();
+  if (to < 0 && down) e.currentTarget.querySelector<HTMLElement>("input")?.focus();
+  else all[Math.max(0, Math.min(all.length - 1, to))].focus();
 }
 
 function dateOf(date?: string): string {

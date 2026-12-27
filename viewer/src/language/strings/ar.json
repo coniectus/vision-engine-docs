@@ -148,6 +148,7 @@
  "Get it": "تنزيل",
  "Get {0}": "تنزيل {0}",
  "Getting examples for {0}": "جارٍ جلب أمثلة على {0}",
+ "Getting older release notes. This can take a few minutes.": "جارٍ جلب ملاحظات الإصدارات الأقدم. قد يستغرق ذلك بضع دقائق.",
  "Getting ready": "جارٍ التحضير",
  "Getting the Roblox documentation": "جارٍ جلب وثائق Roblox",
  "Getting the documentation": "جارٍ جلب الوثائق",
@@ -227,6 +228,7 @@
  "More about it": "معرفة المزيد",
  "More code examples follow with the next update.": "ستتوفر أمثلة برمجية أخرى مع التحديث التالي.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "جزء كبير من التنزيل مفقود، لذا احتفظنا بالنسخة المحفوظة. أعد المحاولة لاحقا.",
+ "Needs {0}.": "يتطلب {0}.",
  "Newer release": "إصدار أحدث",
  "Next": "التالي",
  "Next corner": "الزاوية التالية",
@@ -532,6 +534,5 @@
  "{0} videos": "مقاطع الفيديو: {0}",
  "{0} was removed from this computer": "تمت إزالة {0} من هذا الكمبيوتر",
  "{0}, and {1} it needs": "{0}، وما يحتاج إليه من {1}",
- "{0}, and {1} they need": "{0}، وما تحتاج إليه من {1}",
- "Needs {0}.": "يتطلب {0}."
+ "{0}, and {1} they need": "{0}، وما تحتاج إليه من {1}"
 }

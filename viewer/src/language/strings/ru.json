@@ -148,6 +148,7 @@
  "Get it": "Скачать",
  "Get {0}": "Скачать {0}",
  "Getting examples for {0}": "Загрузка примеров для {0}",
+ "Getting older release notes. This can take a few minutes.": "Загрузка заметок о старых выпусках. Это может занять несколько минут.",
  "Getting ready": "Подготовка",
  "Getting the Roblox documentation": "Загрузка документации Roblox",
  "Getting the documentation": "Загрузка документации",
@@ -227,6 +228,7 @@
  "More about it": "Подробнее",
  "More code examples follow with the next update.": "В следующем обновлении появятся новые примеры кода.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "Значительная часть данных не загрузилась. Сохранена прежняя копия. Повторите попытку позже.",
+ "Needs {0}.": "Требуется {0}.",
  "Newer release": "Более новая версия",
  "Next": "Далее",
  "Next corner": "Следующий угол",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} видео",
  "{0} was removed from this computer": "Удалено с этого компьютера: {0}",
  "{0}, and {1} it needs": "{0}, а также зависимости ({1})",
- "{0}, and {1} they need": "{0}, а также зависимости ({1})",
- "Needs {0}.": "Требуется {0}."
+ "{0}, and {1} they need": "{0}, а также зависимости ({1})"
 }

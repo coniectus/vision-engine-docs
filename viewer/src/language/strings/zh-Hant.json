@@ -148,6 +148,7 @@
  "Get it": "取得",
  "Get {0}": "取得 {0}",
  "Getting examples for {0}": "正在取得 {0} 的範例",
+ "Getting older release notes. This can take a few minutes.": "正在取得較舊的版本資訊。這可能需要幾分鐘。",
  "Getting ready": "正在準備",
  "Getting the Roblox documentation": "正在取得 Roblox 文件",
  "Getting the documentation": "正在取得文件",
@@ -227,6 +228,7 @@
  "More about it": "深入了解",
  "More code examples follow with the next update.": "下次更新會提供更多程式碼範例。",
  "Much of the download was missing, so the saved copy stays. Try again later.": "下載內容缺漏過多，已保留原本的複本。請稍後再試。",
+ "Needs {0}.": "需要 {0}。",
  "Newer release": "較新版本",
  "Next": "下一項",
  "Next corner": "下一個角落",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} 部影片",
  "{0} was removed from this computer": "已從這部電腦移除 {0}",
  "{0}, and {1} it needs": "{0}，以及所需的 {1}",
- "{0}, and {1} they need": "{0}，以及所需的 {1}",
- "Needs {0}.": "需要 {0}。"
+ "{0}, and {1} they need": "{0}，以及所需的 {1}"
 }

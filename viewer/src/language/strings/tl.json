@@ -148,6 +148,7 @@
  "Get it": "Kunin",
  "Get {0}": "Kunin ang {0}",
  "Getting examples for {0}": "Kinukuha ang mga halimbawa para sa {0}",
+ "Getting older release notes. This can take a few minutes.": "Kinukuha ang mga mas lumang tala ng release. Maaari itong tumagal nang ilang minuto.",
  "Getting ready": "Naghahanda",
  "Getting the Roblox documentation": "Kinukuha ang dokumentasyon ng Roblox",
  "Getting the documentation": "Kinukuha ang dokumentasyon",
@@ -227,6 +228,7 @@
  "More about it": "Alamin pa",
  "More code examples follow with the next update.": "May mga dagdag na halimbawa ng code sa susunod na update.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "Maraming kulang sa na-download kaya pinanatili ang dating kopya. Subukan ulit mamaya.",
+ "Needs {0}.": "Kailangan ang {0}.",
  "Newer release": "Mas bagong bersyon",
  "Next": "Susunod",
  "Next corner": "Susunod na sulok",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} video",
  "{0} was removed from this computer": "Inalis ang {0} sa computer na ito",
  "{0}, and {1} it needs": "{0}, at {1} na kailangan nito",
- "{0}, and {1} they need": "{0}, at {1} na kailangan ng mga ito",
- "Needs {0}.": "Kailangan ang {0}."
+ "{0}, and {1} they need": "{0}, at {1} na kailangan ng mga ito"
 }

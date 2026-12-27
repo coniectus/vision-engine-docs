@@ -148,6 +148,7 @@
  "Get it": "받기",
  "Get {0}": "{0} 받기",
  "Getting examples for {0}": "{0} 예제 받는 중",
+ "Getting older release notes. This can take a few minutes.": "이전 릴리스 노트를 가져오는 중입니다. 몇 분 정도 걸릴 수 있습니다.",
  "Getting ready": "준비 중",
  "Getting the Roblox documentation": "Roblox 문서 받는 중",
  "Getting the documentation": "문서 받는 중",
@@ -227,6 +228,7 @@
  "More about it": "자세히 알아보기",
  "More code examples follow with the next update.": "다음 업데이트에서 코드 예제가 추가됩니다.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "다운로드한 내용에 누락된 부분이 많아 기존 사본을 유지했습니다. 나중에 다시 시도하세요.",
+ "Needs {0}.": "{0} 필요.",
  "Newer release": "더 최신 릴리스",
  "Next": "다음",
  "Next corner": "다음 모서리",
@@ -532,6 +534,5 @@
  "{0} videos": "동영상 {0}개",
  "{0} was removed from this computer": "이 컴퓨터에서 {0} 제거됨",
  "{0}, and {1} it needs": "{0}, 그리고 필요한 {1}",
- "{0}, and {1} they need": "{0}, 그리고 필요한 {1}",
- "Needs {0}.": "{0} 필요."
+ "{0}, and {1} they need": "{0}, 그리고 필요한 {1}"
 }

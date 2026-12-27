@@ -117,3 +117,8 @@ test("an export says what comes along", () => {
   assert.equal(L.takesAlong(["Part", "Tool"], 2, false), "Only Part and Tool");
   assert.equal(L.takesAlong(["Vector3"], 1, true), "Vector3. Nothing else is needed");
 });
+
+test("releases stand in groups of a hundred, newest first", () => {
+  assert.deepEqual(L.groupReleases([701, 700, 699, 600, 308]), [{ group: 7, list: [701, 700] }, { group: 6, list: [699, 600] }, { group: 3, list: [308] }]);
+  assert.deepEqual(L.groupReleases([]), []);
+});

@@ -1,5 +1,12 @@
 # Changes
 
+## 0.9.2
+
+- What's new shows its releases in groups of a hundred, so the page is short again. A number typed into the field opens that release with Enter.
+- A narrow window has that field too.
+- A message says so when the older release notes arrive, since that takes a few minutes the first time.
+- Members without a description use the whole line, and long ones no longer break inside a word.
+
 ## 0.9.1
 
 - What's new goes back to release 308. Before, a new library had only the ten newest releases. The older ones arrive once, with the next update.

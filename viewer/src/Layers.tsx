@@ -103,7 +103,7 @@ function Card({ item, drop }: { item: Shown; drop: () => void }) {
   }, [rest]);
   return (
     <div className="toast" data-ui="toast" data-gizmo="gzm-toast" data-state="live" data-tone={item.tone} onPointerEnter={() => setHeld((h) => ({ ...h, pointer: true }))} onPointerLeave={() => setHeld((h) => ({ ...h, pointer: false }))} onFocus={() => setHeld((h) => ({ ...h, focus: true }))} onBlur={() => setHeld((h) => ({ ...h, focus: false }))}>
-      <Icon name={item.tone === "bad" ? "alert" : "check"} />
+      <Icon name={({ bad: "alert", good: "check", wait: "update" } as const)[item.tone ?? "good"]} />
       <span data-cmp="cmp-message">{item.text}</span>
       {item.act && <button type="button" className="button" data-ui="toast-action" data-cmp="cmp-undo" onClick={() => { drop(); item.act!(); }}>{item.label}</button>}
       <IconButton id="toast-close" cmp="cmp-close" icon="close" label="Dismiss" act={drop} />

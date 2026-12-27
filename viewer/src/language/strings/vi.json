@@ -148,6 +148,7 @@
  "Get it": "Tải về",
  "Get {0}": "Tải {0}",
  "Getting examples for {0}": "Đang lấy ví dụ cho {0}",
+ "Getting older release notes. This can take a few minutes.": "Đang tải ghi chú phát hành cũ hơn. Việc này có thể mất vài phút.",
  "Getting ready": "Đang chuẩn bị",
  "Getting the Roblox documentation": "Đang tải tài liệu Roblox",
  "Getting the documentation": "Đang tải tài liệu",
@@ -227,6 +228,7 @@
  "More about it": "Tìm hiểu thêm",
  "More code examples follow with the next update.": "Bản cập nhật tiếp theo sẽ có thêm ví dụ mã.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "Bản tải xuống thiếu quá nhiều nội dung nên bản đã lưu được giữ lại. Hãy thử lại sau.",
+ "Needs {0}.": "Cần {0}.",
  "Newer release": "Bản mới hơn",
  "Next": "Tiếp theo",
  "Next corner": "Góc tiếp theo",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} video",
  "{0} was removed from this computer": "Đã xóa {0} khỏi máy này",
  "{0}, and {1} it needs": "{0}, kèm {1} cần thiết",
- "{0}, and {1} they need": "{0}, kèm {1} cần thiết",
- "Needs {0}.": "Cần {0}."
+ "{0}, and {1} they need": "{0}, kèm {1} cần thiết"
 }

@@ -148,6 +148,7 @@
  "Get it": "הורדה",
  "Get {0}": "הורדת {0}",
  "Getting examples for {0}": "מוריד דוגמאות עבור {0}",
+ "Getting older release notes. This can take a few minutes.": "מתבצעת הבאה של הערות גרסה ישנות יותר. זה עשוי להימשך כמה דקות.",
  "Getting ready": "מתכונן",
  "Getting the Roblox documentation": "מוריד את התיעוד של Roblox",
  "Getting the documentation": "מוריד את התיעוד",
@@ -227,6 +228,7 @@
  "More about it": "מידע נוסף",
  "More code examples follow with the next update.": "דוגמאות קוד נוספות יגיעו בעדכון הבא.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "חלק גדול מההורדה חסר, לכן העותק הקיים נשמר. כדאי לנסות שוב מאוחר יותר.",
+ "Needs {0}.": "דורש {0}.",
  "Newer release": "גרסה חדשה יותר",
  "Next": "הבא",
  "Next corner": "הפינה הבאה",
@@ -532,6 +534,5 @@
  "{0} videos": "סרטונים: {0}",
  "{0} was removed from this computer": "{0} הוסר מהמחשב הזה",
  "{0}, and {1} it needs": "{0}, והתלויות שלו ({1})",
- "{0}, and {1} they need": "{0}, והתלויות שלהם ({1})",
- "Needs {0}.": "דורש {0}."
+ "{0}, and {1} they need": "{0}, והתלויות שלהם ({1})"
 }

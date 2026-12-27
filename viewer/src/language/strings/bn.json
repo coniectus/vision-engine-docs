@@ -148,6 +148,7 @@
  "Get it": "ডাউনলোড করুন",
  "Get {0}": "{0} ডাউনলোড করুন",
  "Getting examples for {0}": "{0}-এর উদাহরণ আনা হচ্ছে",
+ "Getting older release notes. This can take a few minutes.": "পুরোনো রিলিজ নোট আনা হচ্ছে। এতে কয়েক মিনিট লাগতে পারে।",
  "Getting ready": "প্রস্তুতি চলছে",
  "Getting the Roblox documentation": "Roblox ডকুমেন্টেশন আনা হচ্ছে",
  "Getting the documentation": "ডকুমেন্টেশন আনা হচ্ছে",
@@ -227,6 +228,7 @@
  "More about it": "আরও জানুন",
  "More code examples follow with the next update.": "পরের আপডেটে কোডের আরও উদাহরণ আসবে।",
  "Much of the download was missing, so the saved copy stays. Try again later.": "ডাউনলোডে অনেক কিছু বাদ পড়েছে, তাই আগের কপি রাখা হয়েছে। পরে আবার চেষ্টা করুন।",
+ "Needs {0}.": "{0} প্রয়োজন।",
  "Newer release": "নতুনতর রিলিজ",
  "Next": "পরবর্তী",
  "Next corner": "পরের কোণ",
@@ -532,6 +534,5 @@
  "{0} videos": "{0}টি ভিডিও",
  "{0} was removed from this computer": "এই কম্পিউটার থেকে {0} সরানো হয়েছে",
  "{0}, and {1} it needs": "{0}, সঙ্গে এর জন্য প্রয়োজনীয় {1}",
- "{0}, and {1} they need": "{0}, সঙ্গে এগুলোর জন্য প্রয়োজনীয় {1}",
- "Needs {0}.": "{0} প্রয়োজন।"
+ "{0}, and {1} they need": "{0}, সঙ্গে এগুলোর জন্য প্রয়োজনীয় {1}"
 }

@@ -148,6 +148,7 @@
  "Get it": "Descarcă",
  "Get {0}": "Descarcă {0}",
  "Getting examples for {0}": "Se descarcă exemple pentru {0}",
+ "Getting older release notes. This can take a few minutes.": "Se preiau notele versiunilor mai vechi. Poate dura câteva minute.",
  "Getting ready": "Se pregătește",
  "Getting the Roblox documentation": "Se descarcă documentația Roblox",
  "Getting the documentation": "Se descarcă documentația",
@@ -227,6 +228,7 @@
  "More about it": "Află mai multe",
  "More code examples follow with the next update.": "Următoarea actualizare va aduce mai multe exemple de cod.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "Lipseau multe dintre datele descărcate. Copia salvată a fost păstrată. Încearcă mai târziu.",
+ "Needs {0}.": "Necesită {0}.",
  "Newer release": "Versiune mai nouă",
  "Next": "Următorul",
  "Next corner": "Colțul următor",
@@ -532,6 +534,5 @@
  "{0} videos": "Videoclipuri: {0}",
  "{0} was removed from this computer": "Eliminat de pe acest computer: {0}",
  "{0}, and {1} it needs": "{0}, plus dependențele sale ({1})",
- "{0}, and {1} they need": "{0}, plus dependențele lor ({1})",
- "Needs {0}.": "Necesită {0}."
+ "{0}, and {1} they need": "{0}, plus dependențele lor ({1})"
 }

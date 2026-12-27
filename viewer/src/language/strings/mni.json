@@ -3,6 +3,7 @@
  "API changes": "এপিআইগী অহোংবা",
  "Add another": "অতোপ্পা অমা হাপচিনবা",
  "Always show": "মতম পুম্নমক্তা উৎক",
+ "Americas": "অমেরিকাশিং",
  "App version": "এপ্লিকেসনগী ভর্সন",
  "Appearance": "মওং মতৌ",
  "As in Windows": "ৱিন্দোজতাগুম্না",
@@ -57,6 +58,7 @@
  "Download, {0} MB": "ডাউনলোড, {0} MB",
  "Engine API": "ইঞ্জিন এপিআই",
  "Engine {0}": "ইঞ্জিন {0}",
+ "Europe": "য়ুরোপ",
  "Everything here is deprecated or internal.": "মফমসিদা লৈরিবা পুম্নমক অসি মপুং ফাহল্লকপা নত্ত্রগা মনুংগী ওইবা অমনি।",
  "Example": "খুদম",
  "Example copied": "খুদম কপী তৌখ্রে",
@@ -77,6 +79,7 @@
  "From {0}": "{0}দগী",
  "Full screen": "মপুং ফাহনবা স্ক্রীণ",
  "Get it": "মদুদা দাউনলোদ তৌ",
+ "Getting older release notes. This can take a few minutes.": "ভর্সনগী নোৎশিং: মসি মিনিৎ খরা চঙবা য়াই।",
  "Getting the Roblox documentation": "রবলোক্স দোকুমেন্তেশন লৌবা",
  "Getting the engine reference": "ইঞ্জিনগী রিফরেন্স ফংহনবা",
  "Getting version {0}, {1}%": "ভর্সন {0}, {1}% ফংই",
@@ -232,7 +235,5 @@
  "{0} video": "{0} ভিদিও",
  "{0} videos": "{0} ভিদিওশিং",
  "{0} was removed from this computer": "{0} অসি কম্প্যুতর অসিদগী লৌথোকখ্রে",
- "{0}, and {1} they need": "{0}, অমসুং {1} মখোয়না মথৌ তাই",
- "Europe": "য়ুরোপ",
- "Americas": "অমেরিকাশিং"
+ "{0}, and {1} they need": "{0}, অমসুং {1} মখোয়না মথৌ তাই"
 }

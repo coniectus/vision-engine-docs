@@ -148,6 +148,7 @@
  "Get it": "دریافت",
  "Get {0}": "دریافت {0}",
  "Getting examples for {0}": "در حال دریافت نمونه های {0}",
+ "Getting older release notes. This can take a few minutes.": "در حال دریافت یادداشت های نسخه های قدیمی تر. این کار ممکن است چند دقیقه طول بکشد.",
  "Getting ready": "در حال آماده سازی",
  "Getting the Roblox documentation": "در حال دریافت مستندات Roblox",
  "Getting the documentation": "در حال دریافت مستندات",
@@ -227,6 +228,7 @@
  "More about it": "اطلاعات بیشتر",
  "More code examples follow with the next update.": "در به روزرسانی بعدی نمونه کدهای بیشتری اضافه خواهد شد.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "بخش زیادی از دانلود ناقص بود، بنابراین نسخه ذخیره شده حفظ شد. بعدا دوباره تلاش کنید.",
+ "Needs {0}.": "به {0} نیاز دارد.",
  "Newer release": "نسخه جدیدتر",
  "Next": "بعدی",
  "Next corner": "گوشه بعدی",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} ویدیو",
  "{0} was removed from this computer": "{0} از این رایانه حذف شد",
  "{0}, and {1} it needs": "{0}، به همراه {1} مورد نیاز آن",
- "{0}, and {1} they need": "{0}، به همراه {1} مورد نیاز آنها",
- "Needs {0}.": "به {0} نیاز دارد."
+ "{0}, and {1} they need": "{0}، به همراه {1} مورد نیاز آنها"
 }

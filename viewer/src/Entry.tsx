@@ -241,7 +241,7 @@ function MemberRow({ m, entry, id }: { m: Member; entry: Entry; id: string }) {
         <KindIcon kind={m.kind} />
         <span className="name">
           <b translate="no" className={m.deprecated ? "struck" : undefined}>{m.name}</b>
-          {(call || m.kind === "event") && <span className="syn-operator" translate="no">({m.params.map((p) => p.name).join(", ")})</span>}
+          {(call || m.kind === "event") && <span className="syn-operator" translate="no">(<wbr />{m.params.map((p) => p.name).join(", ")})</span>}
           {type && <span className="syn-type" translate="no"> {type}</span>}
         </span>
         <span className="about"><Words text={m.summary} first /></span>

@@ -148,6 +148,7 @@
  "Get it": "Hent",
  "Get {0}": "Hent {0}",
  "Getting examples for {0}": "Henter eksempler for {0}",
+ "Getting older release notes. This can take a few minutes.": "Henter eldre versjonsmerknader. Dette kan ta noen minutter.",
  "Getting ready": "Gjør klar",
  "Getting the Roblox documentation": "Henter dokumentasjonen fra Roblox",
  "Getting the documentation": "Henter dokumentasjonen",
@@ -227,6 +228,7 @@
  "More about it": "Les mer",
  "More code examples follow with the next update.": "Flere kodeeksempler kommer med neste oppdatering.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "Mye av nedlastingen manglet, så den lagrede kopien ble beholdt. Prøv igjen senere.",
+ "Needs {0}.": "Krever {0}.",
  "Newer release": "Nyere versjon",
  "Next": "Neste",
  "Next corner": "Neste hjørne",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} videoer",
  "{0} was removed from this computer": "{0} ble fjernet fra denne datamaskinen",
  "{0}, and {1} it needs": "{0}, og {1} som det trenger",
- "{0}, and {1} they need": "{0}, og {1} som de trenger",
- "Needs {0}.": "Krever {0}."
+ "{0}, and {1} they need": "{0}, og {1} som de trenger"
 }

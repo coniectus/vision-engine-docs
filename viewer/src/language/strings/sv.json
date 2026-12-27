@@ -148,6 +148,7 @@
  "Get it": "Hämta",
  "Get {0}": "Hämta {0}",
  "Getting examples for {0}": "Hämtar exempel för {0}",
+ "Getting older release notes. This can take a few minutes.": "Hämtar äldre versionsinformation. Det kan ta några minuter.",
  "Getting ready": "Förbereder",
  "Getting the Roblox documentation": "Hämtar Roblox-dokumentationen",
  "Getting the documentation": "Hämtar dokumentationen",
@@ -227,6 +228,7 @@
  "More about it": "Läs mer",
  "More code examples follow with the next update.": "Fler kodexempel kommer med nästa uppdatering.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "En stor del av hämtningen saknades. Den sparade kopian behålls. Försök igen senare.",
+ "Needs {0}.": "Kräver {0}.",
  "Newer release": "Nyare version",
  "Next": "Nästa",
  "Next corner": "Nästa hörn",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} videor",
  "{0} was removed from this computer": "{0} har tagits bort från den här datorn",
  "{0}, and {1} it needs": "{0}, samt {1} som behövs",
- "{0}, and {1} they need": "{0}, samt {1} som behövs",
- "Needs {0}.": "Kräver {0}."
+ "{0}, and {1} they need": "{0}, samt {1} som behövs"
 }

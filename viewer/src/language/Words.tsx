@@ -9,5 +9,6 @@ const textOf = (spans: Span[]): string => spans.map((s) => ("spans" in s ? textO
 export function Words({ text, first }: { text: string; first?: boolean }) {
   const line = useMemo(() => (first ? sentence(text) : text), [text, first]);
   const { spans, translated } = useWords(line);
+  if (!line) return null;
   return <span translate="no" lang={translated ? undefined : "en"}>{translated ? textOf(spans) : line}</span>;
 }

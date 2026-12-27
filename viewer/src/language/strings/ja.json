@@ -148,6 +148,7 @@
  "Get it": "取得",
  "Get {0}": "{0} を取得",
  "Getting examples for {0}": "{0} の例を取得中",
+ "Getting older release notes. This can take a few minutes.": "以前のリリースノートを取得しています。数分かかることがあります。",
  "Getting ready": "準備中",
  "Getting the Roblox documentation": "Roblox ドキュメントを取得中",
  "Getting the documentation": "ドキュメントを取得中",
@@ -227,6 +228,7 @@
  "More about it": "詳しく見る",
  "More code examples follow with the next update.": "次回の更新でコード例が追加されます。",
  "Much of the download was missing, so the saved copy stays. Try again later.": "ダウンロード内容に大幅な欠落があるため、保存済みのコピーを残しました。後でもう一度お試しください。",
+ "Needs {0}.": "{0} が必要です。",
  "Newer release": "新しいリリース",
  "Next": "次へ",
  "Next corner": "次の隅へ",
@@ -532,6 +534,5 @@
  "{0} videos": "動画 {0} 本",
  "{0} was removed from this computer": "この PC から {0} を削除しました",
  "{0}, and {1} it needs": "{0} と、必要な {1}",
- "{0}, and {1} they need": "{0} と、必要な {1}",
- "Needs {0}.": "{0} が必要です。"
+ "{0}, and {1} they need": "{0} と、必要な {1}"
 }

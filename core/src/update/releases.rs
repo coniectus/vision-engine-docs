@@ -314,11 +314,9 @@ pub(super) fn older(job: &mut Job<'_>, index: usize) -> anyhow::Result<()> {
         let mut pages = Vec::new();
         let mut failed = None;
         'group: for pair in numbers.chunks(2) {
-            job.emit(
-                "releases",
-                "downloading",
-                &format!("Reading release {}", pair[0]),
-            );
+            // The first time these are hundreds, so the reader is told that it takes a while.
+            (job.progress)(json!({"part":"releases","step":"downloading","older":true,
+                "text":format!("Reading release {}", pair[0])}));
             let urls: Vec<_> = pair.iter().map(|n| release_page_url(*n)).collect();
             let answers = match job.get_pair(&urls) {
                 Ok(answers) => answers,

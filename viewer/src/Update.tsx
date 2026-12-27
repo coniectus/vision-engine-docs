@@ -50,7 +50,7 @@ export function UpdatePanel({ store, close }: { store: Store; close: () => void 
       <h2 data-cmp="cmp-title">Update</h2>
       <div data-cmp="cmp-text"><Parts store={store} /></div>
       {job.error && !failed && <p className="flag"><Icon name="alert" /><span>{job.error}</span></p>}
-      <p className="muted" role="status" data-ui="progress">{job.busy ? (job.stopping ? "Stopping" : job.undoing ? "Undoing the update" : "You can go on reading") : job.stopped ? "Stopped. What you had is still here." : checked ? `Checked ${stamp(checked)}` : ""}</p>
+      <p className="muted" role="status" data-ui="progress">{job.busy ? (job.stopping ? "Stopping" : job.undoing ? "Undoing the update" : job.older ? "Getting older release notes. This can take a few minutes." : "You can go on reading") : job.stopped ? "Stopped. What you had is still here." : checked ? `Checked ${stamp(checked)}` : ""}</p>
       <div className="dialog-foot">
         <button type="button" className="button" data-ui="update-close" data-cmp="cmp-safe" onClick={close}>Close</button>
         {job.busy

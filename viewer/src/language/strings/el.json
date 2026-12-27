@@ -148,6 +148,7 @@
  "Get it": "Λήψη",
  "Get {0}": "Λήψη: {0}",
  "Getting examples for {0}": "Λήψη παραδειγμάτων για {0}",
+ "Getting older release notes. This can take a few minutes.": "Λήψη παλαιότερων σημειώσεων έκδοσης. Αυτό μπορεί να διαρκέσει μερικά λεπτά.",
  "Getting ready": "Προετοιμασία",
  "Getting the Roblox documentation": "Λήψη της τεκμηρίωσης του Roblox",
  "Getting the documentation": "Λήψη τεκμηρίωσης",
@@ -227,6 +228,7 @@
  "More about it": "Περισσότερα",
  "More code examples follow with the next update.": "Η επόμενη ενημέρωση θα προσθέσει περισσότερα παραδείγματα κώδικα.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "Έλειπε μεγάλο μέρος των δεδομένων λήψης. Διατηρήθηκε το αποθηκευμένο αντίγραφο. Δοκιμάστε ξανά αργότερα.",
+ "Needs {0}.": "Απαιτεί {0}.",
  "Newer release": "Νεότερη έκδοση",
  "Next": "Επόμενο",
  "Next corner": "Επόμενη γωνία",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} βίντεο",
  "{0} was removed from this computer": "Καταργήθηκε από αυτόν τον υπολογιστή: {0}",
  "{0}, and {1} it needs": "{0}, καθώς και {1} που χρειάζεται",
- "{0}, and {1} they need": "{0}, καθώς και {1} που χρειάζονται",
- "Needs {0}.": "Απαιτεί {0}."
+ "{0}, and {1} they need": "{0}, καθώς και {1} που χρειάζονται"
 }

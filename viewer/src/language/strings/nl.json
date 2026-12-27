@@ -148,6 +148,7 @@
  "Get it": "Downloaden",
  "Get {0}": "{0} downloaden",
  "Getting examples for {0}": "Voorbeelden voor {0} downloaden",
+ "Getting older release notes. This can take a few minutes.": "Oudere release-opmerkingen worden opgehaald. Dit kan enkele minuten duren.",
  "Getting ready": "Voorbereiden",
  "Getting the Roblox documentation": "Roblox-documentatie downloaden",
  "Getting the documentation": "Documentatie downloaden",
@@ -227,6 +228,7 @@
  "More about it": "Meer informatie",
  "More code examples follow with the next update.": "De volgende update bevat meer codevoorbeelden.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "Een groot deel van de download ontbrak. De opgeslagen kopie blijft behouden. Probeer het later opnieuw.",
+ "Needs {0}.": "Vereist {0}.",
  "Newer release": "Nieuwere versie",
  "Next": "Volgende",
  "Next corner": "Volgende hoek",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} video’s",
  "{0} was removed from this computer": "{0} is van deze computer verwijderd",
  "{0}, and {1} it needs": "{0}, plus afhankelijkheden ({1})",
- "{0}, and {1} they need": "{0}, plus afhankelijkheden ({1})",
- "Needs {0}.": "Vereist {0}."
+ "{0}, and {1} they need": "{0}, plus afhankelijkheden ({1})"
 }

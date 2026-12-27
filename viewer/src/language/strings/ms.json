@@ -148,6 +148,7 @@
  "Get it": "Dapatkan",
  "Get {0}": "Dapatkan {0}",
  "Getting examples for {0}": "Mendapatkan contoh untuk {0}",
+ "Getting older release notes. This can take a few minutes.": "Mendapatkan nota keluaran lama. Ini mungkin mengambil masa beberapa minit.",
  "Getting ready": "Bersedia",
  "Getting the Roblox documentation": "Mendapatkan dokumentasi Roblox",
  "Getting the documentation": "Mendapatkan dokumentasi",
@@ -227,6 +228,7 @@
  "More about it": "Ketahui lebih lanjut",
  "More code examples follow with the next update.": "Lebih banyak contoh kod akan disertakan dalam kemas kini seterusnya.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "Banyak kandungan tiada dalam muat turun, jadi salinan lama dikekalkan. Cuba lagi kemudian.",
+ "Needs {0}.": "Memerlukan {0}.",
  "Newer release": "Keluaran lebih baharu",
  "Next": "Seterusnya",
  "Next corner": "Penjuru seterusnya",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} video",
  "{0} was removed from this computer": "{0} dialih keluar daripada komputer ini",
  "{0}, and {1} it needs": "{0}, serta {1} yang diperlukan",
- "{0}, and {1} they need": "{0}, serta {1} yang diperlukan",
- "Needs {0}.": "Memerlukan {0}."
+ "{0}, and {1} they need": "{0}, serta {1} yang diperlukan"
 }

@@ -148,6 +148,7 @@
  "Get it": "ดาวน์โหลด",
  "Get {0}": "ดาวน์โหลด {0}",
  "Getting examples for {0}": "กำลังดึงตัวอย่างของ {0}",
+ "Getting older release notes. This can take a few minutes.": "กำลังดึงบันทึกประจำรุ่นเก่า อาจใช้เวลาสองสามนาที",
  "Getting ready": "กำลังเตรียม",
  "Getting the Roblox documentation": "กำลังดาวน์โหลดเอกสาร Roblox",
  "Getting the documentation": "กำลังดาวน์โหลดเอกสาร",
@@ -227,6 +228,7 @@
  "More about it": "ดูเพิ่มเติม",
  "More code examples follow with the next update.": "การอัปเดตครั้งหน้าจะมีตัวอย่างโค้ดเพิ่ม",
  "Much of the download was missing, so the saved copy stays. Try again later.": "ข้อมูลที่ดาวน์โหลดขาดหายไปมาก จึงเก็บสำเนาเดิมไว้ โปรดลองอีกครั้งภายหลัง",
+ "Needs {0}.": "ต้องใช้ {0}.",
  "Newer release": "รุ่นใหม่กว่า",
  "Next": "ถัดไป",
  "Next corner": "มุมถัดไป",
@@ -532,6 +534,5 @@
  "{0} videos": "วิดีโอ {0} รายการ",
  "{0} was removed from this computer": "นำ {0} ออกจากคอมพิวเตอร์เครื่องนี้แล้ว",
  "{0}, and {1} it needs": "{0} รวมถึง {1} ที่จำเป็น",
- "{0}, and {1} they need": "{0} รวมถึง {1} ที่จำเป็น",
- "Needs {0}.": "ต้องใช้ {0}."
+ "{0}, and {1} they need": "{0} รวมถึง {1} ที่จำเป็น"
 }

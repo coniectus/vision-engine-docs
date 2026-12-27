@@ -148,6 +148,7 @@
  "Get it": "Letöltés",
  "Get {0}": "{0} letöltése",
  "Getting examples for {0}": "Példák letöltése: {0}",
+ "Getting older release notes. This can take a few minutes.": "Régebbi kiadási megjegyzések letöltése. Ez eltarthat néhány percig.",
  "Getting ready": "Előkészítés",
  "Getting the Roblox documentation": "A Roblox dokumentációjának letöltése",
  "Getting the documentation": "Dokumentáció letöltése",
@@ -227,6 +228,7 @@
  "More about it": "További információ",
  "More code examples follow with the next update.": "A következő frissítéssel további kódpéldák érkeznek.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "A letöltés nagy része hiányzott, ezért megmaradt a mentett példány. Próbáld újra később.",
+ "Needs {0}.": "Szükséges: {0}.",
  "Newer release": "Újabb verzió",
  "Next": "Következő",
  "Next corner": "Következő sarok",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} videó",
  "{0} was removed from this computer": "Eltávolítva erről a számítógépről: {0}",
  "{0}, and {1} it needs": "{0}, valamint a hozzá szükséges {1}",
- "{0}, and {1} they need": "{0}, valamint a hozzájuk szükséges {1}",
- "Needs {0}.": "Szükséges: {0}."
+ "{0}, and {1} they need": "{0}, valamint a hozzájuk szükséges {1}"
 }

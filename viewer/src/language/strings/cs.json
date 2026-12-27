@@ -148,6 +148,7 @@
  "Get it": "Stáhnout",
  "Get {0}": "Stáhnout {0}",
  "Getting examples for {0}": "Stahování příkladů pro {0}",
+ "Getting older release notes. This can take a few minutes.": "Načítají se starší poznámky k verzím. Může to trvat několik minut.",
  "Getting ready": "Příprava",
  "Getting the Roblox documentation": "Stahování dokumentace Roblox",
  "Getting the documentation": "Stahování dokumentace",
@@ -227,6 +228,7 @@
  "More about it": "Další informace",
  "More code examples follow with the next update.": "Další příklady kódu přinese příští aktualizace.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "Velká část dat se nestáhla. Uložená kopie zůstává zachována. Zkuste to později.",
+ "Needs {0}.": "Vyžaduje {0}.",
  "Newer release": "Novější verze",
  "Next": "Další",
  "Next corner": "Další roh",
@@ -532,6 +534,5 @@
  "{0} videos": "Videí: {0}",
  "{0} was removed from this computer": "Odebráno z tohoto počítače: {0}",
  "{0}, and {1} it needs": "{0}, navíc závislosti ({1})",
- "{0}, and {1} they need": "{0}, navíc závislosti ({1})",
- "Needs {0}.": "Vyžaduje {0}."
+ "{0}, and {1} they need": "{0}, navíc závislosti ({1})"
 }

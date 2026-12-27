@@ -275,3 +275,10 @@ export function lex(source: string): Token[] {
   }
   return tokens;
 }
+
+/** Newest first, a hundred numbers to a group. */
+export function groupReleases(releases: number[]): { group: number; list: number[] }[] {
+  const groups = new Map<number, number[]>();
+  for (const n of releases) groups.set(Math.floor(n / 100), [...(groups.get(Math.floor(n / 100)) ?? []), n]);
+  return [...groups].map(([group, list]) => ({ group, list }));
+}

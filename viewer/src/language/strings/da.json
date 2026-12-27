@@ -148,6 +148,7 @@
  "Get it": "Hent",
  "Get {0}": "Hent {0}",
  "Getting examples for {0}": "Henter eksempler til {0}",
+ "Getting older release notes. This can take a few minutes.": "Henter ældre udgivelsesnoter. Det kan tage et par minutter.",
  "Getting ready": "Gør klar",
  "Getting the Roblox documentation": "Henter Roblox-dokumentationen",
  "Getting the documentation": "Henter dokumentationen",
@@ -227,6 +228,7 @@
  "More about it": "Læs mere",
  "More code examples follow with the next update.": "Der kommer flere kodeeksempler med næste opdatering.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "En stor del af de hentede data manglede. Den gemte kopi bevares. Prøv igen senere.",
+ "Needs {0}.": "Kræver {0}.",
  "Newer release": "Nyere version",
  "Next": "Næste",
  "Next corner": "Næste hjørne",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} videoer",
  "{0} was removed from this computer": "{0} er fjernet fra denne computer",
  "{0}, and {1} it needs": "{0} samt {1}, som den kræver",
- "{0}, and {1} they need": "{0} samt {1}, som de kræver",
- "Needs {0}.": "Kræver {0}."
+ "{0}, and {1} they need": "{0} samt {1}, som de kræver"
 }

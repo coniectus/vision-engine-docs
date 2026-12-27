@@ -148,6 +148,7 @@
  "Get it": "Baixar",
  "Get {0}": "Baixar {0}",
  "Getting examples for {0}": "Baixando exemplos de {0}",
+ "Getting older release notes. This can take a few minutes.": "Obtendo notas de versões anteriores. Isso pode levar alguns minutos.",
  "Getting ready": "Preparando",
  "Getting the Roblox documentation": "Baixando a documentação do Roblox",
  "Getting the documentation": "Baixando a documentação",
@@ -227,6 +228,7 @@
  "More about it": "Saiba mais",
  "More code examples follow with the next update.": "A próxima atualização trará mais exemplos de código.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "Faltou boa parte do download. A cópia salva foi mantida. Tente mais tarde.",
+ "Needs {0}.": "Precisa de {0}.",
  "Newer release": "Versão mais recente",
  "Next": "Próximo",
  "Next corner": "Próximo canto",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} vídeos",
  "{0} was removed from this computer": "{0} foi removido deste computador",
  "{0}, and {1} it needs": "{0}, mais {1} de que precisa",
- "{0}, and {1} they need": "{0}, mais {1} de que precisam",
- "Needs {0}.": "Precisa de {0}."
+ "{0}, and {1} they need": "{0}, mais {1} de que precisam"
 }

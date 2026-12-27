@@ -5,7 +5,7 @@ import { brief, dailyDelay, shortVersion, shouldStart } from "./logic";
 
 export interface Toast {
   text: string;
-  tone?: "good" | "bad";
+  tone?: "good" | "bad" | "wait";
   label?: string;
   act?: () => void;
 }
@@ -18,6 +18,8 @@ export interface Job {
   error?: string;
   report?: Report;
   latest?: Progress;
+  /** The hundreds of older notes are on their way. */
+  older?: boolean;
   steps: Partial<Record<Part | "finish", Progress>>;
 }
 
@@ -104,8 +106,13 @@ export function useStore(toast: (t: Toast) => void, openNews: () => void, agreed
     lastRun.current = Date.now() / 1000;
     setJob({ busy: true, steps: {} });
     try {
+      let told = false;
       const report = await call("update.run", {}, (p) => {
-        setJob((j) => ({ ...j, latest: p, steps: { ...j.steps, [p.part]: p } }));
+        if (p.older && !told) {
+          told = true;
+          toast({ text: "Getting older release notes. This can take a few minutes.", tone: "wait" });
+        }
+        setJob((j) => ({ ...j, latest: p, older: j.older || p.older, steps: { ...j.steps, [p.part]: p } }));
         if (p.step === "done") void refresh().catch(() => undefined);
       });
       const next = await refresh();

@@ -83,6 +83,8 @@ export interface Progress {
   step: "looking" | "downloading" | "reading" | "saving" | "done" | "skipped" | "failed";
   done?: number;
   total?: number;
+  /** Pages from before the newest ones. The first time these are hundreds. */
+  older?: boolean;
   text: string;
 }
 export interface Report {

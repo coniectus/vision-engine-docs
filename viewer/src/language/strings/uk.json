@@ -148,6 +148,7 @@
  "Get it": "Завантажити",
  "Get {0}": "Завантажити {0}",
  "Getting examples for {0}": "Завантаження прикладів для {0}",
+ "Getting older release notes. This can take a few minutes.": "Завантаження приміток до старіших випусків. Це може зайняти кілька хвилин.",
  "Getting ready": "Підготовка",
  "Getting the Roblox documentation": "Завантаження документації Roblox",
  "Getting the documentation": "Завантаження документації",
@@ -227,6 +228,7 @@
  "More about it": "Докладніше",
  "More code examples follow with the next update.": "У наступному оновленні з’являться додаткові приклади коду.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "Значна частина даних не завантажилася. Збережено попередню копію. Повторіть спробу пізніше.",
+ "Needs {0}.": "Потрібно {0}.",
  "Newer release": "Новіша версія",
  "Next": "Далі",
  "Next corner": "Наступний кут",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} відео",
  "{0} was removed from this computer": "Видалено з цього комп’ютера: {0}",
  "{0}, and {1} it needs": "{0}, а також залежності ({1})",
- "{0}, and {1} they need": "{0}, а також залежності ({1})",
- "Needs {0}.": "Потрібно {0}."
+ "{0}, and {1} they need": "{0}, а також залежності ({1})"
 }

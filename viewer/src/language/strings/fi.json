@@ -148,6 +148,7 @@
  "Get it": "Hae",
  "Get {0}": "Hae {0}",
  "Getting examples for {0}": "Haetaan esimerkkejä kohteelle {0}",
+ "Getting older release notes. This can take a few minutes.": "Haetaan vanhempia julkaisutietoja. Tämä voi kestää muutaman minuutin.",
  "Getting ready": "Valmistellaan",
  "Getting the Roblox documentation": "Haetaan Roblox-ohjeita",
  "Getting the documentation": "Haetaan ohjeita",
@@ -227,6 +228,7 @@
  "More about it": "Lisätietoja",
  "More code examples follow with the next update.": "Seuraava päivitys tuo lisää koodiesimerkkejä.",
  "Much of the download was missing, so the saved copy stays. Try again later.": "Latauksesta puuttui suuri osa, joten aiempi kopio säilytettiin. Yritä myöhemmin uudelleen.",
+ "Needs {0}.": "Tarvitaan {0}.",
  "Newer release": "Uudempi versio",
  "Next": "Seuraava",
  "Next corner": "Seuraava kulma",
@@ -532,6 +534,5 @@
  "{0} videos": "{0} videota",
  "{0} was removed from this computer": "{0} poistettiin tältä tietokoneelta",
  "{0}, and {1} it needs": "{0} sekä sen riippuvuudet ({1})",
- "{0}, and {1} they need": "{0} sekä niiden riippuvuudet ({1})",
- "Needs {0}.": "Tarvitaan {0}."
+ "{0}, and {1} they need": "{0} sekä niiden riippuvuudet ({1})"
 }
