@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision Engine Docs</title>
+<meta name="description" content="The Roblox engine reference, on your desktop. Works offline.">
+<meta property="og:title" content="Vision Engine Docs">
+<meta property="og:description" content="The Roblox engine reference, on your desktop. Works offline.">
+<meta property="og:image" content="https://coniectus.github.io/vision-engine-docs/poster.jpg">
+<link rel="icon" href="logo.svg">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 1.25rem; padding: 1.5rem 1rem; background: radial-gradient(60rem 36rem at 50% 38%, rgb(30 66 150 / .35), transparent 70%), #05070b; color: #eef2f8; font: 1rem/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; text-align: center; }
+header { display: flex; align-items: center; gap: .75rem; }
+header img { width: 2.75rem; }
+h1 { margin: 0; font-size: 1.75rem; font-weight: 650; letter-spacing: -.02em; }
+p { margin: 0; color: #a9b5c8; }
+video { display: block; width: min(72rem, 100%, calc((100vh - 21rem) * 16 / 9)); min-width: min(20rem, 100%); aspect-ratio: 16 / 9; border-radius: .75rem; background: #05070b; box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 2rem 5rem rgb(0 0 0 / .5); }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+nav a { padding: .625rem 1.25rem; border-radius: .5rem; background: #1b2434; color: inherit; font-weight: 600; text-decoration: none; }
+nav a:first-child { background: #2fd6e3; color: #04161a; }
+nav a:hover { filter: brightness(1.12); }
+a:focus-visible, video:focus-visible { outline: 2px solid #6fdde6; outline-offset: 3px; }
+small { color: #7f8ba0; }
+</style>
+</head>
+<body>
+<header><img src="logo.svg" alt=""><h1>Vision Engine Docs</h1></header>
+<p>The Roblox engine reference, on your desktop. Works offline.</p>
+<video controls playsinline preload="metadata" poster="poster.jpg" src="showcase.mp4">
+<track kind="captions" srclang="en" label="English" src="captions/en.vtt">
+<track kind="captions" srclang="es" label="Español" src="captions/es.vtt">
+<track kind="captions" srclang="pt-BR" label="Português" src="captions/pt-BR.vtt">
+<track kind="captions" srclang="zh-Hans" label="简体中文" src="captions/zh-Hans.vtt">
+<track kind="captions" srclang="fr" label="Français" src="captions/fr.vtt">
+<track kind="captions" srclang="de" label="Deutsch" src="captions/de.vtt">
+</video>
+<nav><a href="https://github.com/coniectus/vision-engine-docs/releases/latest">Download for Windows</a><a href="https://github.com/coniectus/vision-engine-docs">See it on GitHub</a></nav>
+<small>Music: “Hyper World” by Musinova. The voices are made by a computer.<br>Not made or approved by Roblox Corporation.</small>
+<script>
+// Captions start in the reader's language when there are any.
+const tracks = [...document.querySelector("video").textTracks];
+const short = (code) => code.toLowerCase().split("-")[0];
+(tracks.find((t) => navigator.languages.some((l) => short(l) === short(t.language))) ?? tracks[0]).mode = "showing";
+</script>
+</body>
+</html>
