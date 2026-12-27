@@ -10,6 +10,6 @@
 
 The app downloads the documentation and shows it in its own layout. Markup is removed, links lead to pages in the app, and texts can be shortened in lists.
 
-The list of libraries and their license texts is added with the first release.
+The app is built with open source libraries. They are listed with their licenses in [libraries.txt](licenses/libraries.txt).
 
 "Roblox" and "Luau" are names of Roblox Corporation. This app is not made or approved by Roblox.

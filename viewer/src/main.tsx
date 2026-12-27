@@ -5,7 +5,6 @@ import "@fontsource/jetbrains-mono/latin-400.css";
 import "@fontsource/jetbrains-mono/latin-700.css";
 import "./index.css";
 import mark from "./assets/vision-mark.svg";
-import gizmo from "../gizmo.json";
 import { desktop, host, message, type Ref } from "./api";
 import { classifyNativeShortcut, editableTargetOf, inputMenuItems, type MenuEntry } from "./BrowserGuards";
 import { DevInspect } from "./DevInspect";
@@ -123,7 +122,7 @@ function App() {
   const notices = <Toasts list={toasts} drop={drop} />;
   if (!settings || !status)
     return (
-      <div className="app" data-gizmo={gizmo.id}>
+      <div className="app" data-gizmo="gzm-engine-docs">
         <TitleBar toast={toast} />
         <div className="opening">{store.error ? <Problem text={store.error} retry={() => void store.load()} /> : <p className="muted late" role="status">Opening the library</p>}</div>
         <Ready />
@@ -142,7 +141,7 @@ function App() {
   };
   return (
     <UI.Provider value={context}>
-      <div className="app" data-gizmo={gizmo.id}>
+      <div className="app" data-gizmo="gzm-engine-docs">
         <TitleBar toast={toast} />
         <Shell main={main} visitKey={visitKey} visit={visit} travel={travel} canBack={trail.current.past.length > 0} canForward={trail.current.future.length > 0} onFocusMoved={(el) => (lastFocus.current = selectorOf(el))} />
         <Ready />
