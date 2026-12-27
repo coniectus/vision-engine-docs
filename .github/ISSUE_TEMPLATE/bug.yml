@@ -1,0 +1,29 @@
+name: Something is broken
+description: The app does something wrong, or nothing at all
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out private details such as your name in file paths.
+  - type: input
+    id: version
+    attributes:
+      label: Version of the app
+      description: You find it in Settings.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      placeholder: |
+        1. Search for "Part"
+        2. Open the map
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
