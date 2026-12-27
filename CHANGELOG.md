@@ -1,6 +1,6 @@
 # Changes
 
-## 0.9.0, not released yet
+## 0.9.0
 
 The first public version.
 

@@ -124,7 +124,9 @@ jobs:
       - name: Get the files
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name app --dir release
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name app --dir release
+          jq -r .notes release/latest.json > release-notes.md
       - name: Sign a record of where the files were built
         if: ${{ !github.event.repository.private }}
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -136,4 +138,4 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           # Not marked as a pre-release: the app looks at the latest release, and GitHub leaves pre-releases out of it.
-          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Version ${TAG#v}" --notes "See CHANGELOG.md for what is new."
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Version ${TAG#v}" --notes-file release-notes.md

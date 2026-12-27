@@ -6,9 +6,6 @@ The Roblox engine reference, on your desktop.
 
 [Download](https://github.com/coniectus/vision-engine-docs/releases) · [Exports](#exports) · [Privacy](#privacy) · [License](#license)
 
-> [!NOTE]
-> The first version is being prepared. There is nothing to download yet.
-
 ![A class page with a code example and its members](docs/images/entry.png)
 
 ## What it does

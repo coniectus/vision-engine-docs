@@ -6,3 +6,5 @@ dist/
 *.sqlite-wal
 *.log
 .env*
+viewer/src-tauri/gen/
+viewer/signing.json
