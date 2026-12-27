@@ -281,6 +281,15 @@ impl Job<'_> {
         self.parts[index]["message"] = json!(message);
         self.emit(part, "failed", &message);
     }
+    fn older(&mut self, index: usize) {
+        // The newest notes are here, so this is no failure. The next update continues.
+        if let Err(e) = releases::older(self, index) {
+            if !self.stopped() {
+                self.parts[index]["message"] = json!(describe(e, "releases").message)
+            }
+        }
+        self.emit("releases", "done", "Saved");
+    }
     fn examples(&mut self, index: usize) {
         let (state, note) = match docs::fill(self) {
             Ok((saved, left)) => (
@@ -423,8 +432,13 @@ pub(crate) fn run(
                 }
             };
         }
-        // Examples are extra, so they come after every text is safe.
+        // Older notes and examples are extra, so they come after the newest texts are safe.
         if round == 0 {
+            if let Some(index) = selected.iter().position(|&p| p == "releases") {
+                if pending[index] && !job.stopped() {
+                    job.older(index)
+                }
+            }
             if let Some(index) = selected.iter().position(|&p| p == "docs") {
                 if pending[index] && !job.stopped() {
                     job.examples(index)

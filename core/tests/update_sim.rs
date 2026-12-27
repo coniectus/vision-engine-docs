@@ -283,7 +283,7 @@ fn inspect(path: &Path, world: &World) -> Result<Parts, String> {
     let top = pages.last().map(|p| p.0);
     if let Some(top) = top {
         let numbers: Vec<_> = pages.iter().map(|p| p.0).collect();
-        let wanted: Vec<_> = (FIRST_RELEASE..=top).filter(|n| *n != GAP).collect();
+        let wanted: Vec<_> = (numbers[0]..=top).filter(|n| *n != GAP).collect();
         if numbers != wanted {
             return Err(format!("releases have holes: {numbers:?}"));
         }

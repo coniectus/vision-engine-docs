@@ -1,5 +1,9 @@
 # Changes
 
+## 0.9.1
+
+- What's new goes back to release 308. Before, a new library had only the ten newest releases. The older ones arrive once, with the next update.
+
 ## 0.9.0
 
 The first public version.

@@ -1,4 +1,4 @@
-//! Release notes, from the newest page back to what is already here.
+//! Release notes, from the newest page back to the first one.
 use super::*;
 use crate::release_page::*;
 
@@ -6,6 +6,8 @@ use crate::release_page::*;
 /// for years, so those pages are only read again after some weeks.
 const ACTIVE_RELEASES: u32 = 12;
 const OLD_PENDING_AGE: i64 = 30 * 86_400;
+/// So many numbers in a row without a page are the beginning of the notes, not a gap.
+const BEGINNING: u32 = 8;
 
 /// Every known release. A number without a page is listed as not stored, which is not the same as a page
 /// without notes.
@@ -262,20 +264,7 @@ pub(super) fn apply(job: &mut Job<'_>, latest: u32) -> anyhow::Result<Counts> {
         }
     });
     job.save("releases", result.save(!pages.is_empty()), |tx| {
-        let mut insert=tx.prepare("INSERT OR REPLACE INTO release_pages(release,url,title,previous,last_updated,content_sha256,note_count,content_json,fetched_at,mark) VALUES(?,?,?,?,?,?,?,?,?,'REPRODUCED')")?;
-        for (n, p) in &pages {
-            insert.execute(params![
-                n,
-                release_page_url(*n),
-                p.title,
-                p.previous,
-                p.last_updated,
-                p.content_sha256,
-                p.notes.len(),
-                serde_json::to_string(&p.notes)?,
-                now()
-            ])?;
-        }
+        store(tx, pages.values())?;
         let mut touch = tx.prepare("UPDATE release_pages SET fetched_at=? WHERE release=?")?;
         for n in &seen {
             touch.execute(params![now(), n])?;
@@ -284,4 +273,91 @@ pub(super) fn apply(job: &mut Job<'_>, latest: u32) -> anyhow::Result<Counts> {
         Ok(())
     })?;
     Ok(result)
+}
+
+fn store<'a>(
+    tx: &rusqlite::Connection,
+    pages: impl Iterator<Item = &'a ReleasePage>,
+) -> anyhow::Result<()> {
+    let mut insert=tx.prepare("INSERT OR REPLACE INTO release_pages(release,url,title,previous,last_updated,content_sha256,note_count,content_json,fetched_at,mark) VALUES(?,?,?,?,?,?,?,?,?,'REPRODUCED')")?;
+    for p in pages {
+        insert.execute(params![
+            p.release,
+            release_page_url(p.release),
+            p.title,
+            p.previous,
+            p.last_updated,
+            p.content_sha256,
+            p.notes.len(),
+            serde_json::to_string(&p.notes)?,
+            now()
+        ])?;
+    }
+    Ok(())
+}
+
+/// Gets the pages before the oldest one here. Only the newest pages name the one before them, so the
+/// numbers are counted down. Every group is saved at once, and the next update continues below it.
+pub(super) fn older(job: &mut Job<'_>, index: usize) -> anyhow::Result<()> {
+    loop {
+        let first: Option<u32> =
+            job.s
+                .conn
+                .query_row("SELECT min(release) FROM release_pages", [], |r| r.get(0))?;
+        let Some(first) = first else { return Ok(()) };
+        if job.s.state("firstRelease")? == json!(first) {
+            return Ok(());
+        }
+        let numbers: Vec<u32> = (first.saturating_sub(BEGINNING).max(1)..first)
+            .rev()
+            .collect();
+        let mut pages = Vec::new();
+        let mut failed = None;
+        'group: for pair in numbers.chunks(2) {
+            job.emit(
+                "releases",
+                "downloading",
+                &format!("Reading release {}", pair[0]),
+            );
+            let urls: Vec<_> = pair.iter().map(|n| release_page_url(*n)).collect();
+            let answers = match job.get_pair(&urls) {
+                Ok(answers) => answers,
+                Err(e) => {
+                    failed = Some(e.into());
+                    break;
+                }
+            };
+            for (&n, answer) in pair.iter().zip(answers) {
+                let page = match answer {
+                    Ok(body) => std::str::from_utf8(&body)
+                        .map_err(anyhow::Error::from)
+                        .and_then(|text| parse_release_page(n, text)),
+                    Err(e) if e.code == "404" => continue,
+                    Err(e) => Err(e.into()),
+                };
+                match page {
+                    Ok(page) => pages.push(page),
+                    // The ones below wait, so no hole is left.
+                    Err(e) => {
+                        failed = Some(e);
+                        break 'group;
+                    }
+                }
+            }
+        }
+        if !pages.is_empty() {
+            let counts = Counts {
+                added: pages.len(),
+                ..Counts::default()
+            };
+            job.save("releases", counts.save(true), |tx| store(tx, pages.iter()))?;
+            let to = job.local("releases")?;
+            counts.note(&mut job.parts[index], to);
+        } else if failed.is_none() {
+            job.s.set("firstRelease", &json!(first))?;
+        }
+        if let Some(e) = failed {
+            return Err(e);
+        }
+    }
 }

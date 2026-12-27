@@ -130,7 +130,8 @@ fn release_page(release: u32, revision: u32, empty: bool) -> Vec<u8> {
         release - 1
     };
     let mut contents = json!({"title":format!("Release Notes for {release}"),"content":list});
-    if release > FIRST_RELEASE {
+    // Only the newest pages name the one before them.
+    if release + 2 > latest(revision) && release > FIRST_RELEASE {
         contents["prev"] = json!(format!("/release-notes/release-notes-{before}"))
     }
     page(json!({"props":{"pageProps":{"data":{"releaseNoteContents":contents}}}}))
