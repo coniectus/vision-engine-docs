@@ -7,7 +7,7 @@
 **The Roblox engine reference, on your desktop.**
 
 [![Version](docs/images/pills/version.svg)](https://github.com/coniectus/vision-engine-docs/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/coniectus/vision-engine-docs/total?label=downloads&color=1f6fb2)](https://github.com/coniectus/vision-engine-docs/releases)
+[![Downloads](docs/images/pills/downloads.svg)](https://github.com/coniectus/vision-engine-docs/releases)
 [![Runs on Windows 10 and 11](docs/images/pills/system.svg)](https://github.com/coniectus/vision-engine-docs/releases/latest)
 [![License: noncommercial](docs/images/pills/license.svg)](LICENSE)
 
