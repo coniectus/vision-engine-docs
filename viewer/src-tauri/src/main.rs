@@ -1,0 +1,381 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use serde_json::{json, Value};
+use std::{
+    path::PathBuf,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex,
+    },
+    time::Duration,
+};
+use tauri::{
+    ipc::Channel,
+    menu::{Menu, MenuItem},
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    AppHandle, Emitter, Manager, WindowEvent,
+};
+use vw_docs_core::api::{db_path, Api, ApiError};
+
+#[derive(Default)]
+struct State {
+    api: Mutex<Option<Arc<Api>>>,
+    lifecycle: Mutex<Lifecycle>,
+    painted: AtomicBool,
+    keep: AtomicBool,
+    notifications: AtomicBool,
+    seen: AtomicBool,
+}
+#[derive(Default)]
+struct Lifecycle {
+    calls: usize,
+    quitting: bool,
+}
+struct UpdateItem(MenuItem<tauri::Wry>);
+
+impl State {
+    fn api(&self) -> Result<Arc<Api>, ApiError> {
+        let mut slot = self.api.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(api) = slot.as_ref() {
+            return Ok(api.clone());
+        }
+        let api = Arc::new(Api::open(db_path())?);
+        *slot = Some(api.clone());
+        Ok(api)
+    }
+    fn preferences(&self, settings: &Value) {
+        self.keep
+            .store(settings["keepInTray"] == true, Ordering::Release);
+        self.notifications
+            .store(settings["notifications"] == true, Ordering::Release);
+        if settings["seen"]["tray"] == true {
+            self.seen.store(true, Ordering::Release)
+        }
+    }
+}
+struct InFlight(Arc<State>);
+impl Drop for InFlight {
+    fn drop(&mut self) {
+        self.0
+            .lifecycle
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .calls -= 1;
+    }
+}
+#[tauri::command]
+async fn call(
+    state: tauri::State<'_, Arc<State>>,
+    name: String,
+    args: Value,
+    progress: Channel<Value>,
+) -> Result<Value, ApiError> {
+    let state = state.inner().clone();
+    {
+        let mut lifecycle = state.lifecycle.lock().unwrap_or_else(|e| e.into_inner());
+        if lifecycle.quitting {
+            return Err(ApiError::new("quit", "The library is closing."));
+        }
+        lifecycle.calls += 1;
+    }
+    let guard = InFlight(state.clone());
+    tauri::async_runtime::spawn_blocking(move || {
+        let _guard = guard;
+        let api = state.api()?;
+        let value = api.call(&name, args, |v| {
+            let _ = progress.send(v);
+        })?;
+        if matches!(name.as_str(), "settings.get" | "settings.set") {
+            state.preferences(&value)
+        }
+        Ok(value)
+    })
+    .await
+    .map_err(|_| {
+        ApiError::new(
+            "worker",
+            "The library stopped. Reopen the app and try again.",
+        )
+    })?
+}
+#[tauri::command]
+fn data_path() -> PathBuf {
+    db_path()
+}
+#[tauri::command]
+async fn pick_folder() -> Option<PathBuf> {
+    rfd::AsyncFileDialog::new()
+        .pick_folder()
+        .await
+        .map(|f| f.path().to_owned())
+}
+#[tauri::command]
+fn open_folder(path: PathBuf) -> Result<(), String> {
+    if !path.is_absolute() || !path.is_dir() {
+        return Err("Choose an existing folder.".into());
+    }
+    open::that(path).map_err(|_| "Could not open the folder. Check its permissions.".into())
+}
+fn allowed(url: &tauri::Url) -> bool {
+    url.scheme() == "https"
+        && url.port().is_none()
+        && url.username().is_empty()
+        && url.password().is_none()
+        && (url.host_str() == Some("create.roblox.com")
+            || (url.host_str() == Some("github.com") && url.path().starts_with("/Roblox/"))
+            || (url.host_str() == Some("prod.docsiteassets.roblox.com")
+                && url.path().starts_with("/assets/"))
+            || (url.host_str() == Some("www.youtube.com") && url.path() == "/watch"))
+}
+#[tauri::command]
+fn open_link(url: String) -> Result<(), String> {
+    let link = tauri::Url::parse(&url).map_err(|_| "Invalid link.")?;
+    if !allowed(&link) {
+        return Err("Only Roblox documentation links can open here.".into());
+    }
+    open::that(link.as_str()).map_err(|_| "Check the default browser and try again.".into())
+}
+fn dispatch(app: &AppHandle, action: &str) {
+    let _ = app.emit("viewer-action", action);
+}
+fn reveal(app: &AppHandle, action: &str) {
+    if !app.state::<Arc<State>>().painted.load(Ordering::Acquire) {
+        return;
+    }
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+        dispatch(app, action);
+    }
+}
+#[tauri::command]
+fn painted(app: AppHandle) {
+    app.state::<Arc<State>>()
+        .painted
+        .store(true, Ordering::Release);
+    reveal(&app, "show");
+}
+#[tauri::command]
+fn tray_status(app: AppHandle, state: String, busy: bool) -> Result<(), String> {
+    let tray = app.tray_by_id("docs").ok_or("Tray icon unavailable.")?;
+    let text = state.chars().take(100).collect::<String>();
+    tray.set_tooltip(Some(&text)).map_err(|e| e.to_string())?;
+    app.state::<UpdateItem>()
+        .0
+        .set_text(if busy { &text } else { "Update now" })
+        .and_then(|_| app.state::<UpdateItem>().0.set_enabled(!busy))
+        .map_err(|e| e.to_string())
+}
+/// Windows drops notifications of an identifier it does not know, which is any copy that was not installed.
+#[cfg(windows)]
+fn register(identifier: &str) {
+    let path = format!("Software\\Classes\\AppUserModelId\\{identifier}");
+    let _ = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER)
+        .create_subkey(path)
+        .and_then(|(key, _)| key.set_value("DisplayName", &"Vision Engine Docs"));
+}
+#[cfg(windows)]
+fn notification(app: &AppHandle, body: &str, action: &str) -> Result<(), String> {
+    use tauri_winrt_notification::Toast;
+    let target = action.to_owned();
+    let handle = app.clone();
+    Toast::new(&app.config().identifier)
+        .title("Vision Engine Docs")
+        .text1(body)
+        .on_activated(move |_| {
+            reveal(&handle, &target);
+            Ok(())
+        })
+        .show()
+        .map_err(|e| e.to_string())
+}
+#[cfg(not(windows))]
+fn notification(app: &AppHandle, body: &str, _action: &str) -> Result<(), String> {
+    use tauri_plugin_notification::NotificationExt;
+    app.notification()
+        .builder()
+        .title("Vision Engine Docs")
+        .body(body)
+        .show()
+        .map_err(|e| e.to_string())
+}
+#[tauri::command]
+fn notify(app: AppHandle, body: String, action: String) -> Result<(), String> {
+    if !app
+        .state::<Arc<State>>()
+        .notifications
+        .load(Ordering::Acquire)
+    {
+        return Ok(());
+    }
+    if let Some(w) = app.get_webview_window("main") {
+        if w.is_visible().unwrap_or(true) && w.is_focused().unwrap_or(true) {
+            return Ok(());
+        }
+    }
+    if !matches!(action.as_str(), "news" | "panel") {
+        return Err("Unsupported notification target.".into());
+    }
+    notification(&app, &body, &action)
+}
+fn hide(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        if window.hide().is_err() {
+            return;
+        }
+        dispatch(app, "hide");
+        let state = app.state::<Arc<State>>();
+        if state.notifications.load(Ordering::Acquire) && !state.seen.swap(true, Ordering::AcqRel) {
+            if notification(
+                app,
+                "Still running in the tray. You can change that in Settings.",
+                "settings",
+            )
+            .is_ok()
+            {
+                dispatch(app, "seen-tray");
+            } else {
+                state.seen.store(false, Ordering::Release)
+            }
+        }
+    }
+}
+#[tauri::command]
+fn quit(app: AppHandle) {
+    let state = app.state::<Arc<State>>().inner().clone();
+    {
+        let mut life = state.lifecycle.lock().unwrap_or_else(|e| e.into_inner());
+        if life.quitting {
+            return;
+        }
+        life.quitting = true;
+    }
+    std::thread::spawn(move || {
+        // A queued worker can enter update.run after the first cancellation request.
+        while state
+            .lifecycle
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .calls
+            != 0
+        {
+            if let Some(api) = state.api.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+                let _ = api.call("update.cancel", json!({}), |_| {});
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        app.exit(0)
+    });
+}
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            reveal(app, "show")
+        }))
+        .plugin(tauri_plugin_notification::init())
+        .manage(Arc::new(State::default()))
+        .setup(|app| {
+            let item =
+                |id: &str, label: &str| MenuItem::with_id(app, id, label, true, None::<&str>);
+            let open = item("open", "Open")?;
+            let search = item("search", "Search")?;
+            let update = item("update", "Update now")?;
+            let news = item("news", "What's new")?;
+            let exit = item("quit", "Quit")?;
+            let menu = Menu::with_items(app, &[&open, &search, &update, &news, &exit])?;
+            app.manage(UpdateItem(update));
+            let icon = app
+                .default_window_icon()
+                .ok_or("Missing application icon")?
+                .clone();
+            TrayIconBuilder::with_id("docs")
+                .icon(icon)
+                .tooltip("Vision Engine Docs")
+                .menu(&menu)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| match event.id().as_ref() {
+                    "quit" => quit(app.clone()),
+                    "update" => dispatch(app, "update"),
+                    "news" => reveal(app, "news"),
+                    "search" => reveal(app, "search"),
+                    _ => reveal(app, "show"),
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        let app = tray.app_handle();
+                        if app.get_webview_window("main").is_some_and(|w| {
+                            w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(false)
+                        }) {
+                            hide(app)
+                        } else {
+                            reveal(app, "show")
+                        }
+                    }
+                })
+                .build(app)?;
+            #[cfg(windows)]
+            register(&app.config().identifier);
+            // The window waits for its first picture. If none comes, an empty window still says more than no window.
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_secs(5));
+                if !handle.state::<Arc<State>>().painted.load(Ordering::Acquire) {
+                    painted(handle)
+                }
+            });
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let app = window.app_handle();
+                if app.state::<Arc<State>>().keep.load(Ordering::Acquire) {
+                    hide(app)
+                } else {
+                    quit(app.clone())
+                }
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            call,
+            painted,
+            data_path,
+            pick_folder,
+            open_folder,
+            open_link,
+            tray_status,
+            notify,
+            quit
+        ])
+        .run(tauri::generate_context!())?;
+    Ok(())
+}
+#[cfg(test)]
+mod tests {
+    use super::allowed;
+    #[test]
+    fn only_documentation_links() {
+        for (url, ok) in [
+            ("https://create.roblox.com/docs", true),
+            ("https://github.com/Roblox/creator-docs", true),
+            ("http://create.roblox.com/docs", false),
+            ("https://github.com/RobloxX/docs", false),
+            ("https://create.roblox.com.evil.test/docs", false),
+            ("https://x@create.roblox.com/docs", false),
+            ("https://github.com/Roblox/../other", false),
+            ("file:///tmp", false),
+            ("https://prod.docsiteassets.roblox.com/assets/a.png", true),
+            ("https://prod.docsiteassets.roblox.com/other", false),
+            ("https://www.youtube.com/watch?v=-HYByqvW2uc", true),
+            ("https://www.youtube.com/redirect?q=https://a.test", false),
+        ] {
+            assert_eq!(tauri::Url::parse(url).is_ok_and(|u| allowed(&u)), ok)
+        }
+    }
+}

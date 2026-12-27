@@ -1,0 +1,119 @@
+part = class Part
+anchored = member BasePart.Anchored
+Part.Anchored = member Part.Anchored
+Part:Destroy = member Part.Destroy
+Part:Destroy() = member Part.Destroy
+destroy part = member Part.Destroy
+part destroy = member Part.Destroy
+destroy = member Instance.Destroy
+size = member BasePart.Size
+position = member BasePart.Position
+cframe = datatype CFrame
+vector3 = datatype Vector3
+vector3.new = member Vector3.new
+CFrame.lookAt = member CFrame.lookAt
+lookat = member CFrame.lookAt
+instance.new = member Instance.new
+getservice = member ServiceProvider.GetService
+game:GetService = member DataModel.GetService
+waitforchild = member Instance.WaitForChild
+findfirstchild = member Instance.FindFirstChild
+ffc = member Instance.FindFirstChild
+humanoid = class Humanoid
+humanoid health = member Humanoid.Health
+walkspeed = member Humanoid.WalkSpeed
+walk speed = member Humanoid.WalkSpeed
+jump power = member Humanoid.JumpPower
+tween = class Tween
+tweenservice = class TweenService
+tween create = member TweenService.Create
+tweeninfo = datatype TweenInfo
+remoteevent = class RemoteEvent
+remote event = class RemoteEvent
+fireserver = member RemoteEvent.FireServer
+fireallclients = member RemoteEvent.FireAllClients
+remotefunction = class RemoteFunction
+invoke server = member RemoteFunction.InvokeServer
+datastore = class DataStore
+getasync = member GlobalDataStore.GetAsync
+setasync = member GlobalDataStore.SetAsync
+players = class Players
+localplayer = member Players.LocalPlayer
+playeradded = member Players.PlayerAdded
+player added = member Players.PlayerAdded
+characteradded = member Player.CharacterAdded
+userinputservice = class UserInputService
+inputbegan = member UserInputService.InputBegan
+input began = member UserInputService.InputBegan
+keycode = enum KeyCode
+Enum.KeyCode = enum KeyCode
+keycode.e = enumItem KeyCode.E
+Enum.Material.Neon = enumItem Material.Neon
+neon = enumItem Material.Neon
+raycast = member WorldRoot.Raycast
+raycastparams = datatype RaycastParams
+touched = member BasePart.Touched
+touch = member BasePart.Touched
+heartbeat = member RunService.Heartbeat
+renderstepped = member RunService.RenderStepped
+task.wait = member task.wait
+task.spawn = member task.spawn
+wait = member task.wait
+math.random = member math.random
+string.format = member string.format
+table.insert = member table.insert
+pcall = member Luau globals.pcall
+print = member Luau globals.print
+udim2 = datatype UDim2
+color3.fromrgb = member Color3.fromRGB
+fromrgb = member Color3.fromRGB
+textlabel = class TextLabel
+click = class ClickDetector
+clickdetector = class ClickDetector
+proximityprompt = class ProximityPrompt
+sound = class Sound
+play sound = member Sound.Play
+animation = class Animation
+loadanimation = member Animator.LoadAnimation
+camera = class Camera
+light = class Light
+parent = member Instance.Parent
+clone = member Instance.Clone
+children = member Instance.GetChildren
+humaniod = class Humanoid
+trasparency = member BasePart.Transparency
+workspac = class Workspace
+replicatedstorge = class ReplicatedStorage
+humaniod health = member Humanoid.Health
+collision group = member BasePart.CollisionGroup
+pathfinding = guide Pathfinding
+marketplace = class MarketplaceService
+developer product = guide Developer Products
+data stores = guide Data stores
+http request = member HttpService.RequestAsync
+gravity = member Workspace.Gravity
+workspace gravity = member Workspace.Gravity
+lighting = class Lighting
+spawnlocation = class SpawnLocation
+getattribute = member Instance.GetAttribute
+weldconstraint = class WeldConstraint
+mass = member BasePart.Mass
+part ~ class MeshPart, class BasePart
+part ~3 class Part, class BasePart, class MeshPart
+mesh ~3 class MeshPart, class SpecialMesh
+value ~3 class StringValue, class IntValue
+parts ~ member WorldRoot.GetPartsInPart, member BasePart.GetTouchingParts
+part bounds = member WorldRoot.GetPartBoundsInBox
+part in box ~ member WorldRoot.GetPartBoundsInBox
+mesh = class MeshPart
+value ~ class IntValue, class StringValue
+gui ~ class ScreenGui, class GuiObject
+button ~ class TextButton, class ImageButton
+event ~ class RemoteEvent, class BindableEvent
+script ~ class Script, class LocalScript, class ModuleScript
+service ~ class RunService, class TweenService
+model ~ class Model
+attachment = class Attachment
+light ~ class PointLight, class SpotLight
+label = class TextLabel
+remote eve = class RemoteEvent

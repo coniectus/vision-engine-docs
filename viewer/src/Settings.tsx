@@ -1,0 +1,91 @@
+import { desktop, host, message } from "./api";
+import { bytes, stamp } from "./logic";
+import { mediaSettings, type MediaSettings } from "./media";
+import { useEffect, useState } from "react";
+import { Button, Icon, IconButton, Segments, Switch, Waiting, useData, useUI } from "./ui";
+
+export const SCALES = [1, 1.1, 1.25, 1.5, 1.75, 2];
+
+/** What can be left out, with what loading it means where that is not said yet. */
+const MEDIA: [keyof MediaSettings, string, string?][] = [
+  ["pictures", "Pictures"],
+  ["animations", "Animated pictures"],
+  ["videos", "Videos"],
+  ["sounds", "Sounds"],
+  ["youtube", "YouTube videos", "Plays from YouTube, so Google can see your IP address."],
+];
+
+export function SettingsPage({ inspect, toggleInspect }: { inspect: boolean; toggleInspect: () => void }) {
+  const { settings: s, save, status, store, copy, toast } = useUI();
+  const history = useData("update.history", {});
+  const media = mediaSettings(s.media);
+  const [path, setPath] = useState("");
+  useEffect(() => {
+    if (desktop) host.path().then(setPath, () => undefined);
+  }, []);
+  const at = SCALES.reduce((best, v, i) => (Math.abs(v - s.textScale) < Math.abs(SCALES[best] - s.textScale) ? i : best), 0);
+  return (
+    <div className="settings">
+      <div className="page-head"><h1>Settings</h1></div>
+      <section aria-label="Appearance">
+        <h2>Appearance</h2>
+        <div className="setting">
+          <span>Theme</span>
+          <Segments label="Theme" id="theme" value={s.theme === "light" ? "light" : "dark"} options={[["dark", "Dark"], ["light", "Light"]]} pick={(theme) => save({ theme })} />
+        </div>
+        <div className="setting">
+          <span>Text size</span>
+          <div className="stepper" role="group" aria-label="Text size">
+            <IconButton id="text-smaller" icon="minus" label="Smaller text" disabled={at === 0} act={() => save({ textScale: SCALES[at - 1] })} />
+            <output data-ui="text-scale" aria-live="polite">{Math.round(s.textScale * 100)}%</output>
+            <IconButton id="text-larger" icon="plus" label="Larger text" disabled={at === SCALES.length - 1} act={() => save({ textScale: SCALES[at + 1] })} />
+          </div>
+        </div>
+        <Switch id="showHidden" label="Show deprecated and internal" on={s.showHidden} set={(showHidden) => save({ showHidden })} />
+      </section>
+      <section aria-label="Media">
+        <h2>Media</h2>
+        <Switch id="media-show" label="Show media from Roblox" note="Loads from Roblox's servers while you read, so it needs internet and Roblox can see your IP address." on={media.show} set={(show) => save({ media: { ...media, show } })} />
+        <div className="nested" role="group" aria-label="What to show">
+          {MEDIA.map(([key, label, note]) => <Switch key={key} id={`media-${key}`} label={label} note={note} disabled={!media.show} on={media[key]} set={(on) => save({ media: { ...media, [key]: on } })} />)}
+        </div>
+        <Switch id="keepPlaying" label="Keep playing in a small window" note="When you go to another page. Otherwise it stops." on={s.seen.keepPlaying !== false} set={(keepPlaying) => save({ seen: { ...s.seen, keepPlaying } })} />
+      </section>
+      <section aria-label="Updates and tray">
+        <h2>Updates and tray</h2>
+        <Switch id="updateOnOpen" label="Update when the app opens" on={s.updateOnOpen} set={(updateOnOpen) => save({ updateOnOpen })} />
+        <Switch id="keepInTray" label="Stay in the tray when the window closes" on={s.keepInTray} set={(keepInTray) => save({ keepInTray })} />
+        <Switch id="dailyInTray" label="Update once a day while in the tray" on={s.dailyInTray} set={(dailyInTray) => save({ dailyInTray })} />
+        <Switch id="notifications" label="Windows notifications" note="Only when an update brought something new, or one you started failed" on={s.notifications} set={(notifications) => save({ notifications })} />
+      </section>
+      <section aria-label="Update history">
+        <h2>Update history</h2>
+        <Waiting of={history} rows={3} />
+        {history.data && !history.data.items.length && <p className="muted">No updates yet.</p>}
+        {history.data?.items.slice(0, 10).map((it) => (
+          <div className="setting" key={it.id} data-ui="history" data-name={it.id}>
+            <span>{it.summary}<small>{stamp(it.at)}</small></span>
+            {it.canUndo && <Button className="button" data-ui="undo" data-name={it.id} disabled={store.job.busy} onClick={() => void store.undo(it.id)}><Icon name="undo" />Undo</Button>}
+          </div>
+        ))}
+      </section>
+      <section aria-label="Data">
+        <h2>Data</h2>
+        <div className="setting">
+          <span>Saved documentation<small>{path ? <code>{path}</code> : null}{path && ", "}{bytes(status.dbBytes)}</small></span>
+          {path && (
+            <div className="tools">
+              <IconButton id="copy-path" icon="copy" label="Copy path" act={() => copy(path)} />
+              <IconButton id="open-data" icon="folder" label="Open folder" act={() => host.reveal(path.replace(/[/\\][^/\\]+$/, "")).catch((e) => toast({ text: message(e), tone: "bad" }))} />
+            </div>
+          )}
+        </div>
+      </section>
+      <section aria-label="For developers">
+        <h2>For developers</h2>
+        <Switch id="inspect" label="Developer inspect" note="Ctrl+Shift+X" on={inspect} set={toggleInspect} />
+        <Switch id="freeze" label="Inspect a still picture of the window" on={!!s.seen.freeze} set={(freeze) => save({ seen: { ...s.seen, freeze } })} />
+      </section>
+    </div>
+  );
+}

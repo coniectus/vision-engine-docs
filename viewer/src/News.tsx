@@ -1,0 +1,163 @@
+import { host, message, type Change, type Delta, type Ref } from "./api";
+import { amount, groupChanged, groupChanges, splitChanges, title, type ApiChanges } from "./logic";
+import type { Look } from "./icons/pick";
+import { Inline } from "./Prose";
+import { Button, Capped, Fold, Icon, IconButton, KindIcon, LookIcon, Syntax, useData, useUI, Waiting, walk } from "./ui";
+
+export function NewsPage() {
+  const { route, patch, store } = useUI();
+  const read = useData("releases", {});
+  const items = read.data?.items ?? [];
+  const filter = (route.filter ?? "").trim();
+  const at = Math.max(0, items.findIndex((r) => r.release === route.release));
+  const current = items[at];
+  const pick = (release: number | undefined) => release && patch({ release, open: route.open?.filter((it) => it === "all:releases") ?? [] });
+  if (!read.data) return <><h1>What's new</h1><Waiting of={read} rows={9} /></>;
+  if (!current)
+    return (
+      <div className="empty" data-ui="news-empty">
+        <h1>What's new</h1>
+        <p>Release notes come with an update.</p>
+        <Button className="button primary" data-ui="news-update" disabled={store.job.busy} onClick={() => void store.run(true)}>Update now</Button>
+      </div>
+    );
+  return (
+    <div className="news">
+      <div className="page-head">
+        <h1>Release {current.release}</h1>
+        <span className="muted">{dateOf(current.date)}</span>
+        <div className="tools">
+          <IconButton id="release-older" icon="back" label="Older release" disabled={at + 1 >= items.length} act={() => pick(items[at + 1]?.release)} />
+          <IconButton id="release-newer" icon="forward" label="Newer release" disabled={at === 0} act={() => pick(items[at - 1]?.release)} />
+        </div>
+      </div>
+      <div className="split">
+        <aside aria-label="Releases" onKeyDown={(e) => walk(e, '[data-ui="release"]')}>
+          <div className="field">
+            <Icon name="search" />
+            <input data-ui="release-filter" inputMode="numeric" aria-label="Find a release" placeholder="Release" value={route.filter ?? ""} onChange={(e) => patch({ filter: e.target.value })} />
+          </div>
+          <div className="release-list">
+            <Capped name="releases" items={items.filter((r) => String(r.release).includes(filter))} limit={24}>
+              {(r) => <button type="button" key={r.release} className="choice" data-ui="release" data-name={r.release} aria-pressed={r.release === current.release} onClick={() => pick(r.release)}>{r.release}</button>}
+            </Capped>
+            {!items.some((r) => String(r.release).includes(filter)) && <p className="muted">None with {filter}</p>}
+          </div>
+        </aside>
+        <Release release={current.release} />
+      </div>
+    </div>
+  );
+}
+
+function dateOf(date?: string): string {
+  const at = date ? new Date(date) : null;
+  return at && !Number.isNaN(at.valueOf()) ? at.toLocaleDateString(undefined, { dateStyle: "long" }) : "";
+}
+
+function Release({ release }: { release: number }) {
+  const { toast } = useUI();
+  const read = useData("release", { release });
+  if (!read.data) return <div className="release-body"><Waiting of={read} rows={9} /></div>;
+  const { api, notes, url } = read.data;
+  const { open, internal } = splitChanges(api ?? { added: [], removed: [], changed: [] });
+  const some = open.added.length + open.removed.length + open.changed.length > 0;
+  const kinds = [["improvement", "Improvements"], ["fix", "Fixes"]] as const;
+  return (
+    <div className="release-body" data-ui="release-body" data-name={release}>
+      {kinds.map(([kind, label]) => {
+        const list = notes.filter((n) => n.kind === kind && !/^\W*(TBD|TODO)\W*$/i.test(n.text)).sort((a, b) => Number(a.status === "pending") - Number(b.status === "pending"));
+        return list.length > 0 && (
+          <section key={kind} aria-label={label} data-ui={`notes-${kind}`}>
+            <h2>{label}</h2>
+            <ul className="notes">
+              <Capped name={kind} items={list} limit={40}>
+                {(n, i) => <li key={i} data-status={n.status}><LookIcon look={n.status === "pending" ? "clock pending" : kind === "fix" ? "fix plain" : "improvement plain"} /><span><Inline text={n.text} base={url} />{n.status === "pending" && <span className="pending" data-tip="Announced, not switched on yet">Pending</span>}</span></li>}
+              </Capped>
+            </ul>
+          </section>
+        );
+      })}
+      {(some || internal.entries > 0) && (
+        <section aria-label="API changes">
+          <h2>In the API</h2>
+          <Changes api={open} />
+          {internal.entries > 0 && (
+            <Fold name="internal" ui="internal" label={<>Internal <span className="muted">{internal.entries.toLocaleString()}</span></>}>
+              <Changes api={internal} prefix="internal-" />
+            </Fold>
+          )}
+        </section>
+      )}
+      {!some && !internal.entries && !notes.length && <p className="muted">Nothing was published for this release.</p>}
+      <button type="button" className="button quiet" data-ui="open-source" onClick={() => host.link(url).catch((e) => toast({ text: message(e), tone: "bad" }))}><Icon name="link" />Open on create.roblox.com</button>
+    </div>
+  );
+}
+
+function Changes({ api, prefix = "" }: { api: ApiChanges; prefix?: string }) {
+  return (
+    <>
+      <Refs label="Added" mark="added plain" name={`${prefix}added`} list={api.added} />
+      <Changed name={`${prefix}changed`} list={api.changed} />
+      <Refs label="Removed" mark="removed plain" name={`${prefix}removed`} list={api.removed} gone />
+    </>
+  );
+}
+
+/** An entry that is gone has no page to open, so its name is text. */
+function Name({ to, gone, children }: { to: Ref; gone?: boolean; children: string }) {
+  const { open } = useUI();
+  if (gone) return <span className="gone">{children}</span>;
+  return <button type="button" className="link" data-ui="change" data-name={title(to)} data-ref={JSON.stringify(to)} onClick={() => open(to)}>{children}</button>;
+}
+
+function Refs({ label, mark, name, list, gone }: { label: string; mark: Look; name: string; list: Delta[]; gone?: boolean }) {
+  if (!list.length) return null;
+  return (
+    <div className="changes" data-ui={`changes-${name}`}>
+      <h3><LookIcon look={mark} />{label}</h3>
+      <Capped name={name} items={groupChanges(list)} limit={40}>
+        {(g) => (
+          <div className="change" key={g.ref.kind + g.ref.name}>
+            <KindIcon kind={g.ref.kind} name={g.ref.name} />
+            <span className="whole"><Name to={g.ref} gone={gone && g.whole}>{g.ref.name}</Name></span>
+            {g.whole ? (
+              <span className="of note-of">{g.members.length > 0 && amount(g.members.length, g.ref.kind === "enum" ? "item" : "member")}</span>
+            ) : (
+              <span className="of names">{g.members.map((m, i) => <Name key={i} to={m} gone={gone}>{m.member!}</Name>)}</span>
+            )}
+          </div>
+        )}
+      </Capped>
+    </div>
+  );
+}
+
+function Changed({ name, list }: { name: string; list: Change[] }) {
+  if (!list.length) return null;
+  return (
+    <div className="changes" data-ui={`changes-${name}`}>
+      <h3><LookIcon look="function plain" />Changed</h3>
+      <Capped name={name} items={groupChanged(list)} limit={40}>
+        {(g) => (
+          <div className="change" key={g.ref.kind + g.ref.name}>
+            <KindIcon kind={g.ref.kind} name={g.ref.name} />
+            <span className="whole"><Name to={g.ref}>{g.ref.name}</Name></span>
+            <div className="of">
+              {g.items.map(({ ref, before, after }, i) => (
+                <div className="diff" key={i}>
+                  {ref.member && <Name to={ref}>{ref.member}</Name>}
+                  {before && !after && <span>no longer <Syntax text={before} /></span>}
+                  {before && after && <span className="was"><Syntax text={before} /></span>}
+                  {before && after && <Icon name="forward" />}
+                  {after && <span>{!before && "now "}{after === "open to scripts" ? after : <Syntax text={after} />}</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </Capped>
+    </div>
+  );
+}

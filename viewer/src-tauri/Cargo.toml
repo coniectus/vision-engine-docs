@@ -1,0 +1,23 @@
+[package]
+name = "vw-docs-viewer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Vision Engine Docs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-notification = "2"
+serde_json.workspace = true
+vw-docs-core = { path = "../../core" }
+open = { version = "5", features = ["shellexecute-on-windows"] }
+rfd = "0.15"
+
+[target.'cfg(windows)'.dependencies]
+# The desktop notification plugin's Windows backend exposes activation only through its native API.
+tauri-winrt-notification = "0.8"
+winreg = "0.56"

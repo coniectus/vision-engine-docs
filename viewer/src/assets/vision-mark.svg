@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="vision-title vision-description">
+  <title id="vision-title">Vision - flowing V</title>
+  <desc id="vision-description">A sculpted blue V with a shaded lower fold, a silver-blue turned lip, and soft white glints.</desc>
+  <defs>
+    <linearGradient id="vision-left" gradientUnits="userSpaceOnUse" x1="98" y1="100" x2="267" y2="431">
+      <stop stop-color="#83B5FF"/>
+      <stop offset=".3" stop-color="#347CF4"/>
+      <stop offset=".67" stop-color="#245FE5"/>
+      <stop offset="1" stop-color="#163878"/>
+    </linearGradient>
+    <linearGradient id="vision-rise" gradientUnits="userSpaceOnUse" x1="234" y1="427" x2="408" y2="93">
+      <stop stop-color="#163878"/>
+      <stop offset=".3" stop-color="#245FE5"/>
+      <stop offset=".72" stop-color="#347CF4"/>
+      <stop offset="1" stop-color="#83B5FF"/>
+    </linearGradient>
+    <radialGradient id="vision-fold" gradientUnits="userSpaceOnUse" cx="253" cy="347" r="127" gradientTransform="translate(0 -69) scale(1 1.2)">
+      <stop stop-color="#163878" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#163878" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vision-lip" gradientUnits="userSpaceOnUse" x1="333" y1="153" x2="443" y2="89">
+      <stop stop-color="#245FE5"/>
+      <stop offset=".57" stop-color="#83B5FF"/>
+      <stop offset="1" stop-color="#C8D5EA"/>
+    </linearGradient>
+    <linearGradient id="vision-glint" gradientUnits="userSpaceOnUse" x1="96" y1="93" x2="225" y2="343">
+      <stop stop-color="#FFFFFF" stop-opacity=".75"/>
+      <stop offset=".52" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vision-edge" gradientUnits="userSpaceOnUse" x1="274" y1="401" x2="403" y2="162">
+      <stop stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset=".6" stop-color="#FFFFFF" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".65"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#vision-left)" d="M65 101C92 77 132 80 152 109C166 129 174 153 185 180L263 358C274 383 289 393 313 389L292 427C278 450 247 453 227 435C213 422 202 404 192 384L83 163C71 139 65 118 65 101Z"/>
+  <path fill="url(#vision-fold)" d="M65 101C92 77 132 80 152 109C166 129 174 153 185 180L263 358C274 383 289 393 313 389L292 427C278 450 247 453 227 435C213 422 202 404 192 384L83 163C71 139 65 118 65 101Z"/>
+  <path fill="url(#vision-rise)" d="M216 417C242 401 259 371 276 334L340 187C361 137 388 103 445 79C427 111 441 137 432 170C428 186 420 204 410 225L321 402C307 430 290 447 264 447C244 447 227 437 216 417Z"/>
+  <path fill="url(#vision-lip)" d="M340 187C361 137 388 103 445 79C427 111 441 137 432 170C425 151 414 141 398 144C379 147 359 164 340 187Z"/>
+  <path fill="url(#vision-glint)" d="M76 103C101 87 127 96 141 118C155 140 165 165 176 191L238 334C214 298 192 251 173 209L128 123C116 102 97 97 76 103Z"/>
+  <path fill="url(#vision-edge)" d="M271 417C292 397 306 370 320 341L397 191C405 175 410 161 410 149C418 151 425 159 429 168C425 185 418 202 407 224L318 401C306 425 288 440 266 442C251 443 237 437 228 428C243 433 258 429 271 417Z"/>
+</svg>

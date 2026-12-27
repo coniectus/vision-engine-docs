@@ -1,0 +1,16 @@
+[package]
+name = "vw-docs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Vision Engine Docs on the command line: update, search, show, export, mcp"
+
+[features]
+default = []
+package = ["vw-docs-core/package"]
+
+[dependencies]
+vw-docs-core = { path = "../core" }
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true

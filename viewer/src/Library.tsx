@@ -1,0 +1,56 @@
+import { kinds, type Kind } from "./api";
+import { KINDS, sentence } from "./logic";
+import { Capped, Icon, KindIcon, Segments, useData, useUI, Waiting, walk } from "./ui";
+
+const folderName = (path: string) => {
+  const words = path.replace(/[-_]/g, " ");
+  return words[0].toUpperCase() + words.slice(1);
+};
+
+export function LibraryPage() {
+  const { route, patch, settings, save, open } = useUI();
+  const kind: Kind = route.kind ?? "class";
+  const filter = route.filter ?? "";
+  const needle = filter.trim().toLowerCase();
+  const read = useData("browse", { kind, hidden: settings.showHidden });
+  const items = read.data?.items.filter((it) => it.name.toLowerCase().includes(needle)) ?? [];
+  const byFolder = kind === "guide" && !needle;
+  const groups = byFolder ? [...new Set(items.map((it) => it.group))].sort() : [""];
+  return (
+    <div className="library" onKeyDown={(e) => walk(e, '[data-ui="library-item"]')}>
+      <div className="page-head">
+        <h1>Library</h1>
+        <Segments label="Kind" id="kind" value={kind} options={KINDS.map((k) => [k, kinds[k]] as const)} pick={(k) => patch({ kind: k, filter: "", open: [] })} />
+        <div className="field">
+          <Icon name="search" />
+          <input data-ui="library-filter" aria-label={`Filter ${kinds[kind].toLowerCase()}`} placeholder="Filter" spellCheck={false} value={filter} onChange={(e) => patch({ filter: e.target.value })} />
+        </div>
+      </div>
+      <Waiting of={read} rows={12} />
+      {read.data && !items.length && (
+        <div className="empty" data-ui="library-empty">
+          <p>{needle ? <>No {kinds[kind].toLowerCase()} with “{filter.trim()}” in the name.</> : <>No {kinds[kind].toLowerCase()} yet. They come with the next update.</>}</p>
+          {needle && !settings.showHidden && <button type="button" className="button" data-ui="show-hidden" onClick={() => save({ showHidden: true })}>Look in deprecated and internal too</button>}
+        </div>
+      )}
+      {groups.map((group) => {
+        const list = byFolder ? items.filter((it) => it.group === group) : items;
+        return (
+          <section className="rows" key={`${kind}:${group}`} aria-label={byFolder ? folderName(group || "other") : kinds[kind]}>
+            {byFolder && <h2>{folderName(group || "other")}</h2>}
+            <Capped name={`${kind}:${group}`} items={list} limit={byFolder ? 12 : 120}>
+              {(it) => (
+                <button type="button" className="row" key={it.name} data-ui="library-item" data-name={it.name} data-ref={JSON.stringify({ kind, name: it.name })} onClick={() => open({ kind, name: it.name })}>
+                  <KindIcon kind={kind} name={it.name} />
+                  <span className="name" translate="no"><b className={kind === "guide" ? "words" : undefined}>{it.name}</b></span>
+                  <span className="about">{sentence(it.summary)}</span>
+                  <span className="marks">{it.deprecated && <span className="flagged">Deprecated</span>}</span>
+                </button>
+              )}
+            </Capped>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
