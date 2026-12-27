@@ -267,13 +267,13 @@ export function Player({ stage, main }: { stage: Stage; main: RefObject<HTMLElem
   // Where the screen cannot be had, the video fills the window.
   const fill = () => void player.current?.requestFullscreen().catch(() => setFull(true));
   const leave = async () => {
-    if (document.fullscreenElement) await document.exitFullscreen();
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
     setFull(false);
   };
   useEffect(() => {
     if (!full) return;
     const keys = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape" || document.fullscreenElement) return;
+      if (e.key !== "Escape") return;
       e.preventDefault();
       e.stopPropagation();
       void leave();
