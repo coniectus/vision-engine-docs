@@ -5,7 +5,7 @@ import "@fontsource/jetbrains-mono/latin-400.css";
 import "@fontsource/jetbrains-mono/latin-700.css";
 import "./index.css";
 import mark from "./assets/vision-mark.svg";
-import { desktop, host, message, type Ref } from "./api";
+import { desktop, host, linux, message, type Ref } from "./api";
 import { classifyNativeShortcut, editableTargetOf, inputMenuItems, type MenuEntry } from "./BrowserGuards";
 import { DevInspect } from "./DevInspect";
 import { EntryPage } from "./Entry";
@@ -24,7 +24,7 @@ import { NewsPage } from "./News";
 import { SearchPage, useOptions, type Command, type Option } from "./Search";
 import { SCALES, SettingsPage } from "./Settings";
 import { useStore, type Toast } from "./store";
-import { AppWatch, lookForVersion } from "./AppVersion";
+import { AppWatch, lookForVersion, useManualUpdates } from "./AppVersion";
 import { Terms, TERMS } from "./Terms";
 import { FirstStart, UpdatePanel } from "./Update";
 import { Icon, IconButton, Problem, Looks, Tips, UI, useLooks, useUI, type Context, type Place, type Route } from "./ui";
@@ -34,7 +34,7 @@ import { families } from "./icons/classIcons";
 const PLACES: Record<Place, string> = { search: "Search", library: "Library", news: "What's new", export: "Export", settings: "Settings" };
 const places = Object.keys(PLACES) as Place[];
 
-/** What the tray and Windows say for the app. */
+/** What the tray and notifications say for the app. */
 const OUTSIDE = ["Open", "Search", "Update now", "What's new", "Quit", "Still running in the tray. You can change that in Settings."];
 
 interface Visit {
@@ -94,7 +94,7 @@ function App() {
     go({ ...how, page: "entry", ref });
   };
   const copy = (text: string, what = `Copied ${text}`) =>
-    void navigator.clipboard.writeText(text).then(
+    void (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(
       () => toast({ text: what, tone: "good" }),
       () => toast({ text: "The clipboard is in use. Nothing was copied.", tone: "bad", label: "Try again", act: () => copy(text, what) }),
     );
@@ -224,6 +224,7 @@ function Shell({ main, visitKey, visit, travel, canBack, canForward, onFocusMove
   const ui = useUI();
   const { route, go, patch, open, settings, save, status, store, copy, toast, togglePin, isPinned } = ui;
   const { job } = store;
+  const manual = useManualUpdates();
   const [query, setQuery] = useState(route.q ?? "");
   const [menu, setMenu] = useState<Menu>();
   const [panel, setPanel] = useState(false);
@@ -244,7 +245,11 @@ function Shell({ main, visitKey, visit, travel, canBack, canForward, onFocusMove
     ...(ref ? [{ id: "copy", label: `Copy ${symbolOf(ref)}`, icon: "copy" as const, act: () => copy(symbolOf(ref)) }, { id: "pin", label: isPinned({ kind: ref.kind, name: ref.name }) ? `Unpin ${ref.name}` : `Pin ${ref.name}`, icon: "pin" as const, act: () => togglePin({ kind: ref.kind, name: ref.name }) }] : []),
     ...places.slice(1).map((p) => ({ id: p, label: PLACES[p], icon: p, act: () => visit(p) })),
     job.busy ? { id: "stop", label: "Stop the update", icon: "stop", act: () => void store.stop() } : { id: "update", label: "Update now", icon: "update", act: () => { setPanel(true); void store.run(true); } },
-    ...(desktop ? [{ id: "app-update", label: "Check for updates", icon: "update" as const, act: () => { visit("settings"); void lookForVersion(); } }] : []),
+    ...(desktop ? [{ id: "app-update", label: manual ? "App version" : "Check for updates", icon: "update" as const, act: () => {
+      if (linux) go({ page: "settings", open: ["app"] });
+      else visit("settings");
+      void lookForVersion();
+    } }] : []),
     { id: "find", label: "Find on this page", icon: "search", keys: "Ctrl+F", act: () => setFinding(true) },
     { id: "theme", label: settings.theme === "light" ? "Dark theme" : "Light theme", icon: "settings", act: () => save({ theme: settings.theme === "light" ? "dark" : "light" }) },
     ...(scale < SCALES.length - 1 ? [{ id: "larger", label: "Larger text", icon: "plus" as const, act: () => save({ textScale: SCALES[scale + 1] }) }] : []),
@@ -482,4 +487,5 @@ function Shell({ main, visitKey, visit, travel, canBack, canForward, onFocusMove
   );
 }
 
+if (linux) document.documentElement.dataset.system = "linux";
 createRoot(document.getElementById("root")!).render(<App />);

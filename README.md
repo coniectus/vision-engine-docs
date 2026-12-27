@@ -8,7 +8,7 @@
 
 [![Version](docs/images/pills/version.svg)](https://github.com/coniectus/vision-engine-docs/releases/latest)
 [![Downloads](docs/images/pills/downloads.svg)](https://github.com/coniectus/vision-engine-docs/releases)
-[![Runs on Windows 10 and 11](docs/images/pills/system.svg)](https://github.com/coniectus/vision-engine-docs/releases/latest)
+[![Runs on Windows and Linux](docs/images/pills/system.svg)](https://github.com/coniectus/vision-engine-docs/releases/latest)
 [![License: noncommercial](docs/images/pills/license.svg)](LICENSE)
 
 [Download](https://github.com/coniectus/vision-engine-docs/releases/latest) · [Watch it with sound](https://coniectus.github.io/vision-engine-docs/) · [Languages](#languages) · [Exports](#exports) · [Privacy](#privacy)
@@ -17,7 +17,7 @@
 
 </div>
 
-All of the Roblox engine docs in one small Windows app: about 980 classes, 9,300 members, 680 enums and 1,000 guides. It works offline, and it is free for any noncommercial use.
+All of the Roblox engine docs in one small app for Windows and Linux: about 980 classes, 9,300 members, 680 enums and 1,000 guides. It works offline, and it is free for any noncommercial use.
 
 <table>
 <tr>
@@ -80,19 +80,25 @@ It looks for new Roblox docs when you open it, at most once an hour. If an updat
 
 ## Download
 
-Get the latest version from [Releases](https://github.com/coniectus/vision-engine-docs/releases). For Windows 10 and 11, 64-bit.
+Get the latest version from [Releases](https://github.com/coniectus/vision-engine-docs/releases).
 
-- **Installer**: adds a Start menu entry.
-- **Portable**: unzip it and open it, nothing is installed.
+| System | File | |
+| --- | --- | --- |
+| Windows 10 and 11 | `-setup.exe` | Installs the app and adds a Start menu entry |
+| Windows 10 and 11 | `-portable.zip` | Unzip it and open it, nothing is installed |
+| Ubuntu 22.04, Debian 12, Mint 21 or newer | `.deb` | Installs the app and adds a menu entry |
+| Other Linux | `.AppImage` | One file. Allow it to run as a program, then open it |
 
-The app tells you when there is a new version. It downloads one only when you say so, and then opens the normal installer. **Settings > App version > Check for updates** looks at any time.
+All of them are for 64-bit Intel and AMD computers. On Linux, the app was tested on Linux Mint 22.
+
+The app tells you when there is a new version, and downloads one only when you say so. The `.deb` does not look by itself, so get the new file from the same page. **Settings > App version > Check for updates** looks at any time.
 
 > [!WARNING]
 > The app has no paid signature yet, so Windows can say "unknown publisher". Choose **More info**, then **Run anyway**. Checksums are listed with each release.
 
 ## Languages
 
-The app starts in the language of Windows, and you can pick another one in the settings.
+The app starts in the language of your computer, and you can pick another one in the settings.
 
 The pages are translated by a small model from Mozilla, the one Firefox uses. Names, code and Roblox terms stay in English, and one click shows the original.
 
@@ -129,7 +135,7 @@ vw-docs mcp
 
 ## Build from source
 
-You need Rust, Node.js and the [Tauri requirements](https://tauri.app/start/prerequisites/) for Windows.
+You need Rust, Node.js and the [Tauri requirements](https://tauri.app/start/prerequisites/) for your system.
 
 ```
 git clone https://github.com/coniectus/vision-engine-docs

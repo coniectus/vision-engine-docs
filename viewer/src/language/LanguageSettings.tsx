@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { message } from "../api";
+import { linux, message } from "../api";
 import { Layer } from "../Layers";
 import { Button, Icon, IconButton, useUI, walk } from "../ui";
 import { interfaceCodes } from "./interface";
@@ -58,7 +58,7 @@ export function LanguageSettings() {
               <IconButton id="languages-close" cmp="cmp-close" icon="close" label="Close" keys="Esc" act={close} />
             </div>
             <div className="language-list rows" data-cmp="cmp-list">
-              {!q && row("", "As in Windows", named(pickLanguage(navigator.languages, interfaceCodes)).own)}
+              {!q && row("", linux ? "System language" : "As in Windows", named(pickLanguage(navigator.languages, interfaceCodes)).own)}
               {!q && [...new Set([code, "en"])].map((c) => line(named(c)))}
               {q ? found.map(line) : regions.map((r) => (
                 <section key={r.name} aria-label={r.name} data-ui="language-region">

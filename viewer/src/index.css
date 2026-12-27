@@ -312,6 +312,15 @@
     grid-template: 32px minmax(0, 1fr) / auto minmax(0, 1fr);
     height: 100%;
   }
+  /* Linux draws no edge around a window without its own frame. */
+  :root[data-system="linux"] body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    border: 1px solid var(--border-default);
+    pointer-events: none;
+    z-index: 100;
+  }
   .title-bar {
     grid-column: 1 / -1;
     display: flex;

@@ -365,7 +365,7 @@ export function Tips() {
     box.current.style.left = `${Math.max(8, Math.min(x, innerWidth - w - 8))}px`;
     box.current.style.top = `${Math.max(8, Math.min(y, innerHeight - h - 8))}px`;
     // Above every layer, also above what fills the screen.
-    if (!box.current.matches(":popover-open")) box.current.showPopover();
+    if (typeof box.current.showPopover === "function" && !box.current.matches(":popover-open")) box.current.showPopover();
   }, [tip]);
   return tip ? <div ref={box} role="tooltip" popover="manual" className="tip">{tip.text}</div> : null;
 }

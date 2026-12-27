@@ -12,6 +12,13 @@ body:
       description: You find it in Settings.
     validations:
       required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your system
+      placeholder: Windows 11, or Linux Mint 22 with the .deb
+    validations:
+      required: true
   - type: textarea
     id: steps
     attributes:

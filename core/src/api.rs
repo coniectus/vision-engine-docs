@@ -65,6 +65,12 @@ pub fn db_path() -> PathBuf {
     if let Some(path) = env::var_os("VW_DOCS_DB").filter(|v| !v.is_empty()) {
         return path.into();
     }
+    if cfg!(target_os = "linux") {
+        return linux_library(
+            env::var_os("XDG_DATA_HOME").map(PathBuf::from),
+            env::home_dir,
+        );
+    }
     if let Ok(exe) = env::current_exe() {
         for p in exe.ancestors().skip(1) {
             let f = p.join("vw-docs.sqlite");
@@ -81,6 +87,13 @@ pub fn db_path() -> PathBuf {
         })
         .join("Vision/Engine Docs/vw-docs.sqlite")
 }
+/// Installed packages and AppImages share one writable library, independent of the mount point.
+fn linux_library(data: Option<PathBuf>, home: impl FnOnce() -> Option<PathBuf>) -> PathBuf {
+    data.filter(|path| path.as_os_str().as_encoded_bytes().starts_with(b"/"))
+        .unwrap_or_else(|| home().unwrap_or_default().join(".local/share"))
+        .join("Vision/Engine Docs/vw-docs.sqlite")
+}
+
 pub fn should_update_on_open(enabled: bool, last_complete: Option<i64>, now: i64) -> bool {
     enabled && last_complete.is_none_or(|at| !(0..3600).contains(&now.saturating_sub(at)))
 }
@@ -383,4 +396,20 @@ fn settings(s: &Store, changes: Option<&Value>) -> Result<Value, ApiError> {
         s.conn.execute_batch("COMMIT")?;
     }
     Ok(value)
+}
+
+#[cfg(test)]
+#[test]
+fn linux_library_uses_absolute_xdg_paths_only() {
+    let home = || Some(PathBuf::from("/accounts/test"));
+    for data in [None, Some(""), Some("relative"), Some("C:/data")] {
+        assert_eq!(
+            linux_library(data.map(PathBuf::from), home),
+            PathBuf::from("/accounts/test/.local/share/Vision/Engine Docs/vw-docs.sqlite")
+        );
+    }
+    assert_eq!(
+        linux_library(Some("/data".into()), || panic!("no home needed")),
+        PathBuf::from("/data/Vision/Engine Docs/vw-docs.sqlite")
+    );
 }

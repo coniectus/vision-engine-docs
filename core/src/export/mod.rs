@@ -500,6 +500,13 @@ fn format_summary(format: &str) -> &'static str {
 }
 
 fn join_slash(folder: &str, file: &str) -> String {
+    export_path(cfg!(target_os = "linux"), folder, file)
+}
+
+fn export_path(linux: bool, folder: &str, file: &str) -> String {
+    if linux && !folder.is_empty() && folder != "." {
+        return format!("{}/{file}", folder.trim_end_matches('/'));
+    }
     let trimmed = folder.trim_end_matches(['/', '\\']);
     if trimmed.is_empty() || trimmed == "." {
         format!("./{file}")
@@ -659,3 +666,11 @@ pub fn call(store: &Store, name: &str, args: &Value) -> Result<Value, ApiError> 
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+#[test]
+fn linux_export_paths_preserve_case_and_backslashes() {
+    assert_eq!(export_path(true, r"/Data/A\B/", "file"), r"/Data/A\B/file");
+    assert_eq!(export_path(true, "/", "file"), "/file");
+    assert_eq!(export_path(false, r"C:\Data\", "file"), "C:/Data/file");
+}

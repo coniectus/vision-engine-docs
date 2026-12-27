@@ -46,7 +46,7 @@ export function ExportPage() {
     save({ seen: { ...settings.seen, exportFolder } });
     reset();
   };
-  /** The window opens the picker of Windows. A browser has none, so there the path is typed. */
+  /** The window opens the system folder picker. A browser has none, so there the path is typed. */
   async function pick() {
     if (!desktop) return field.current?.focus();
     try {

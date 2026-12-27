@@ -1,4 +1,5 @@
-import { desktop, host, message } from "./api";
+import { desktop, host, linux, message } from "./api";
+import { libraryFolder } from "./platform";
 import { bytes, stamp } from "./logic";
 import { mediaSettings, type MediaSettings } from "./media";
 import { useEffect, useState } from "react";
@@ -22,7 +23,10 @@ export function SettingsPage({ inspect, toggleInspect }: { inspect: boolean; tog
   const history = useData("update.history", {});
   const media = mediaSettings(s.media);
   const [path, setPath] = useState("");
+  const [tray, setTray] = useState(!linux);
+  const updates = tray ? "Updates and tray" : "Updates";
   useEffect(() => {
+    if (linux) host.trayAvailable().then(setTray, () => setTray(false));
     if (desktop) host.path().then(setPath, () => undefined);
   }, []);
   const at = SCALES.reduce((best, v, i) => (Math.abs(v - s.textScale) < Math.abs(SCALES[best] - s.textScale) ? i : best), 0);
@@ -54,12 +58,12 @@ export function SettingsPage({ inspect, toggleInspect }: { inspect: boolean; tog
         </div>
         <Switch id="keepPlaying" label="Keep playing in a small window" note="When you go to another page. Otherwise it stops." on={s.seen.keepPlaying !== false} set={(keepPlaying) => save({ seen: { ...s.seen, keepPlaying } })} />
       </section>
-      <section aria-label="Updates and tray">
-        <h2>Updates and tray</h2>
+      <section aria-label={updates}>
+        <h2>{updates}</h2>
         <Switch id="updateOnOpen" label="Update when the app opens" on={s.updateOnOpen} set={(updateOnOpen) => save({ updateOnOpen })} />
-        <Switch id="keepInTray" label="Stay in the tray when the window closes" on={s.keepInTray} set={(keepInTray) => save({ keepInTray })} />
-        <Switch id="dailyInTray" label="Update once a day while in the tray" on={s.dailyInTray} set={(dailyInTray) => save({ dailyInTray })} />
-        <Switch id="notifications" label="Windows notifications" note="Only when an update brought something new, or one you started failed" on={s.notifications} set={(notifications) => save({ notifications })} />
+        {tray && <Switch id="keepInTray" label="Stay in the tray when the window closes" on={s.keepInTray} set={(keepInTray) => save({ keepInTray })} />}
+        {tray && <Switch id="dailyInTray" label="Update once a day while in the tray" on={s.dailyInTray} set={(dailyInTray) => save({ dailyInTray })} />}
+        <Switch id="notifications" label={linux ? "Desktop notifications" : "Windows notifications"} note="Only when an update brought something new, or one you started failed" on={s.notifications} set={(notifications) => save({ notifications })} />
       </section>
       <section aria-label="Update history">
         <h2>Update history</h2>
@@ -80,7 +84,7 @@ export function SettingsPage({ inspect, toggleInspect }: { inspect: boolean; tog
           {path && (
             <div className="tools">
               <IconButton id="copy-path" icon="copy" label="Copy path" act={() => copy(path)} />
-              <IconButton id="open-data" icon="folder" label="Open folder" act={() => host.reveal(path.replace(/[/\\][^/\\]+$/, "")).catch((e) => toast({ text: message(e), tone: "bad" }))} />
+              <IconButton id="open-data" icon="folder" label="Open folder" act={() => host.reveal(libraryFolder(linux, path)).catch((e) => toast({ text: message(e), tone: "bad" }))} />
             </div>
           )}
         </div>

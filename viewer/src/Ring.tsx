@@ -15,6 +15,7 @@ export function Ring() {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const ring = box.current!;
+    if (typeof ring.showPopover !== "function") return;
     const root = document.documentElement;
     let frame = 0;
     let target: Element | null = null;

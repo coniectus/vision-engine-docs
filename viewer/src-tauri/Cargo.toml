@@ -22,3 +22,7 @@ rfd = "0.15"
 # The desktop notification plugin's Windows backend exposes activation only through its native API.
 tauri-winrt-notification = "0.8"
 winreg = "0.56"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gio = "0.22"
+libappindicator-sys = "0.10"

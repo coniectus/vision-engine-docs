@@ -123,7 +123,7 @@ export async function showInterface(code: string): Promise<void> {
   observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES });
 }
 
-/** For dates and numbers. A code of the interface that Windows does not know falls back to its own choice. */
+/** For dates and numbers. A code of the interface that the system does not know falls back to its own choice. */
 export function shownLocale(): string | undefined {
   if (current === "en") return undefined;
   try {

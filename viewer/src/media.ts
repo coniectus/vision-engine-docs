@@ -33,8 +33,8 @@ export function mediaOf(address: string, caption = "", beside = false): Media | 
   return media && beside ? { ...media, beside } : media;
 }
 function found(address: string, caption: string): Media | undefined {
-  if (!URL.canParse(address)) return undefined;
-  const url = new URL(address);
+  let url: URL;
+  try { url = new URL(address); } catch { return undefined; }
   if (url.username || url.password) return undefined;
   if (url.origin === YOUTUBE) {
     const id = /^\/embed\/([\w-]{11})$/.exec(url.pathname)?.[1];

@@ -54,6 +54,9 @@ jobs:
       - name: Test the core
         run: cargo test --locked -p vw-docs-core -p vw-docs
 
+      - name: Test the desktop policies
+        run: cargo test --locked -p vw-docs-viewer
+
       - name: Build the app and its installer
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         working-directory: viewer
@@ -111,9 +114,102 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  linux:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || !github.event.repository.private
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: viewer/package-lock.json
+      - name: Use the Rust version of the project
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Install the Linux build libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file libssl-dev libgtk-3-dev \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev \
+            libdbus-1-dev patchelf libfuse2 xdg-utils gstreamer1.0-tools \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
+      - name: Install and test the interface
+        working-directory: viewer
+        run: |
+          npm ci
+          npm test
+      - name: Test the core, command line and desktop policies
+        run: cargo test --locked -p vw-docs-core -p vw-docs -p vw-docs-viewer
+
+      - name: Build the Linux app and packages
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        working-directory: viewer
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          set -euo pipefail
+          sign=false
+          if [[ -n "$TAURI_SIGNING_PRIVATE_KEY" ]]; then
+            sign=true
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "The key that signs updates is missing." >&2
+            exit 1
+          fi
+          jq -n --argjson sign "$sign" '{bundle: {createUpdaterArtifacts: $sign,
+            resources: {"../../LICENSE":"LICENSE","../../NOTICE.md":"NOTICE.md","../../licenses":"licenses"}}}' > signing.json
+          npm run tauri build -- --bundles appimage,deb --config signing.json
+      - name: Build the Linux command line tool
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        run: cargo build --release --locked -p vw-docs
+      - name: Collect the Linux files
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          version=$(jq -er .version viewer/src-tauri/tauri.conf.json)
+          name="VisionEngineDocs-$version-linux-x86_64"
+          images=(target/release/bundle/appimage/*.AppImage)
+          packages=(target/release/bundle/deb/*.deb)
+          if (( ${#images[@]} != 1 || ${#packages[@]} != 1 )); then
+            echo "Expected one AppImage and one .deb package." >&2
+            exit 1
+          fi
+          mkdir release
+          cp "${images[0]}" "release/$name.AppImage"
+          cp "${packages[0]}" "release/$name.deb"
+          tar -czf "release/$name-cli.tar.gz" LICENSE NOTICE.md licenses -C target/release vw-docs
+          signature="${images[0]}.sig"
+          if [[ -s "$signature" ]]; then
+            jq -n --arg version "$version" --arg signature "$(cat "$signature")" \
+              --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/v$version/$name.AppImage" \
+              --argjson bytes "$(stat -c %s "release/$name.AppImage")" \
+              '{version: $version, platforms: {"linux-x86_64": {url: $url, signature: $signature, bytes: $bytes}}}' > release/latest.json
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "The AppImage was not signed for updates." >&2
+            exit 1
+          fi
+          (cd release && sha256sum * > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: linux
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: app
+    needs: [app, linux]
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -125,8 +221,46 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name app --dir release
-          jq -r .notes release/latest.json > release-notes.md
+          set -euo pipefail
+          for job in app linux; do
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$job" --dir "$job"
+            (cd "$job" && sha256sum --check SHA256SUMS.txt)
+          done
+      - name: Combine the update information and checksums
+        shell: python
+        run: |
+          from pathlib import Path
+          import hashlib, json, os, shutil
+
+          release = Path("release")
+          release.mkdir()
+          version = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+          name = f"VisionEngineDocs-{version}"
+          windows = json.loads(Path("app/latest.json").read_text(encoding="utf-8-sig"))
+          linux = json.loads(Path("linux/latest.json").read_text())
+          for manifest, platform, suffix in [
+              (windows, "windows-x86_64", "-setup.exe"),
+              (linux, "linux-x86_64", "-linux-x86_64.AppImage"),
+          ]:
+              entry = manifest["platforms"][platform]
+              url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/v{version}/{name}{suffix}"
+              if manifest["version"] != version or entry["url"] != url or not entry["signature"].strip():
+                  raise ValueError(f"Invalid update metadata for {platform}")
+          for job, suffixes in [
+              ("app", ["-setup.exe", "-portable.zip"]),
+              ("linux", ["-linux-x86_64.AppImage", "-linux-x86_64.deb", "-linux-x86_64-cli.tar.gz"]),
+          ]:
+              for suffix in suffixes:
+                  shutil.copyfile(Path(job, name + suffix), release / (name + suffix))
+          windows["platforms"]["linux-x86_64"] = linux["platforms"]["linux-x86_64"]
+          (release / "latest.json").write_text(json.dumps(windows, indent=2) + "\n")
+          Path("release-notes.md").write_text(windows["notes"] + "\n")
+          files = sorted(release.iterdir())
+          with (release / "SHA256SUMS.txt").open("w") as sums:
+              for path in files:
+                  with path.open("rb") as file:
+                      digest = hashlib.file_digest(file, "sha256").hexdigest()
+                  sums.write(f"{digest}  {path.name}\n")
       - name: Sign a record of where the files were built
         if: ${{ !github.event.repository.private }}
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

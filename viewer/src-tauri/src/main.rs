@@ -1,5 +1,6 @@
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+mod tray;
 mod updates;
 
 use serde_json::{json, Value};
@@ -112,7 +113,12 @@ async fn call(
 }
 #[tauri::command]
 fn data_path() -> PathBuf {
-    db_path()
+    let path = db_path();
+    #[cfg(target_os = "linux")]
+    if let Ok(full) = std::path::absolute(&path) {
+        return full;
+    }
+    path
 }
 #[tauri::command]
 async fn pick_folder() -> Option<PathBuf> {
@@ -155,6 +161,11 @@ fn reveal(app: &AppHandle, action: &str) {
         return;
     }
     if let Some(window) = app.get_webview_window("main") {
+        // Linux desktops leave a minimized window in the taskbar when a background app asks for it. A hidden one opens.
+        #[cfg(target_os = "linux")]
+        if window.is_minimized().unwrap_or(false) {
+            let _ = window.hide();
+        }
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
@@ -178,7 +189,10 @@ fn tray_status(app: AppHandle, state: String, busy: bool) -> Result<(), String> 
     } else {
         app.state::<Arc<State>>().say(UPDATE)
     };
-    for (name, item) in &app.state::<Items>().0 {
+    let Some(items) = app.try_state::<Items>() else {
+        return Ok(());
+    };
+    for (name, item) in &items.0 {
         if *name == UPDATE {
             item.set_text(&label)
                 .and_then(|_| item.set_enabled(!busy))
@@ -192,7 +206,10 @@ fn tray_status(app: AppHandle, state: String, busy: bool) -> Result<(), String> 
 fn texts(app: AppHandle, texts: HashMap<String, String>) -> Result<(), String> {
     let state = app.state::<Arc<State>>();
     *state.texts.lock().unwrap_or_else(|e| e.into_inner()) = texts;
-    for (name, item) in &app.state::<Items>().0 {
+    let Some(items) = app.try_state::<Items>() else {
+        return Ok(());
+    };
+    for (name, item) in &items.0 {
         item.set_text(state.say(name)).map_err(|e| e.to_string())?
     }
     Ok(())
@@ -255,6 +272,8 @@ fn hide(app: &AppHandle) {
             return;
         }
         dispatch(app, "hide");
+        #[cfg(target_os = "linux")]
+        tray::watch_hidden(window);
         let state = app.state::<Arc<State>>();
         if state.notifications.load(Ordering::Acquire) && !state.seen.swap(true, Ordering::AcqRel) {
             if notification(app, &state.say(STILL_HERE), "settings").is_ok() {
@@ -303,8 +322,71 @@ fn quit(app: AppHandle) {
         app.exit(0)
     });
 }
+fn create_tray(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    let item = |id: &str, label: &str| MenuItem::with_id(app, id, label, true, None::<&str>);
+    let items = vec![
+        ("Open", item("open", "Open")?),
+        ("Search", item("search", "Search")?),
+        (UPDATE, item("update", UPDATE)?),
+        ("What's new", item("news", "What's new")?),
+        ("Quit", item("quit", "Quit")?),
+    ];
+    let entries: Vec<&dyn tauri::menu::IsMenuItem<tauri::Wry>> =
+        items.iter().map(|(_, it)| it as _).collect();
+    let menu = Menu::with_items(app, &entries)?;
+    let icon = app
+        .default_window_icon()
+        .ok_or("Missing application icon")?
+        .clone();
+    TrayIconBuilder::with_id("docs")
+        .icon(icon)
+        .tooltip("Vision Engine Docs")
+        .menu(&menu)
+        .show_menu_on_left_click(cfg!(target_os = "linux"))
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "quit" => quit(app.clone()),
+            "update" => dispatch(app, "update"),
+            "news" => reveal(app, "news"),
+            "search" => reveal(app, "search"),
+            _ => reveal(app, "show"),
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                let app = tray.app_handle();
+                if app.get_webview_window("main").is_some_and(|w| {
+                    w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(false)
+                }) {
+                    hide(app)
+                } else {
+                    reveal(app, "show")
+                }
+            }
+        })
+        .build(app)?;
+    app.manage(Items(items));
+    Ok(())
+}
+
+#[tauri::command]
+fn tray_available(app: AppHandle) -> bool {
+    app.tray_by_id("docs").is_some() && tray::reachable()
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    tauri::Builder::default()
+    // The direct graphics path of WebKitGTK stops redrawing the window on some graphics drivers and virtual machines.
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "linux")]
+    let builder = builder.append_invoke_initialization_script(";window.__DOCS_LINUX__ = true;");
+    builder
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             reveal(app, "show")
         }))
@@ -313,53 +395,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .manage(updates::Found::default())
         .manage(Arc::new(State::default()))
         .setup(|app| {
-            let item =
-                |id: &str, label: &str| MenuItem::with_id(app, id, label, true, None::<&str>);
-            let items = vec![
-                ("Open", item("open", "Open")?),
-                ("Search", item("search", "Search")?),
-                (UPDATE, item("update", UPDATE)?),
-                ("What's new", item("news", "What's new")?),
-                ("Quit", item("quit", "Quit")?),
-            ];
-            let entries: Vec<&dyn tauri::menu::IsMenuItem<tauri::Wry>> =
-                items.iter().map(|(_, it)| it as _).collect();
-            let menu = Menu::with_items(app, &entries)?;
-            app.manage(Items(items));
-            let icon = app
-                .default_window_icon()
-                .ok_or("Missing application icon")?
-                .clone();
-            TrayIconBuilder::with_id("docs")
-                .icon(icon)
-                .tooltip("Vision Engine Docs")
-                .menu(&menu)
-                .show_menu_on_left_click(false)
-                .on_menu_event(|app, event| match event.id().as_ref() {
-                    "quit" => quit(app.clone()),
-                    "update" => dispatch(app, "update"),
-                    "news" => reveal(app, "news"),
-                    "search" => reveal(app, "search"),
-                    _ => reveal(app, "show"),
-                })
-                .on_tray_icon_event(|tray, event| {
-                    if let TrayIconEvent::Click {
-                        button: MouseButton::Left,
-                        button_state: MouseButtonState::Up,
-                        ..
-                    } = event
-                    {
-                        let app = tray.app_handle();
-                        if app.get_webview_window("main").is_some_and(|w| {
-                            w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(false)
-                        }) {
-                            hide(app)
-                        } else {
-                            reveal(app, "show")
-                        }
-                    }
-                })
-                .build(app)?;
+            #[cfg(target_os = "linux")]
+            if tray::supported() {
+                if let Err(error) = create_tray(app) {
+                    eprintln!("Tray icon unavailable: {error}");
+                }
+            }
+            #[cfg(not(target_os = "linux"))]
+            create_tray(app)?;
             #[cfg(windows)]
             register(&app.config().identifier);
             // The window waits for its first picture. If none comes, an empty window still says more than no window.
@@ -376,7 +419,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
                 let app = window.app_handle();
-                if app.state::<Arc<State>>().keep.load(Ordering::Acquire) {
+                if app.state::<Arc<State>>().keep.load(Ordering::Acquire)
+                    && (!cfg!(target_os = "linux") || tray_available(app.clone()))
+                {
                     hide(app)
                 } else {
                     quit(app.clone())
@@ -391,6 +436,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             open_folder,
             open_link,
             tray_status,
+            tray_available,
             texts,
             notify,
             updates::app_version,

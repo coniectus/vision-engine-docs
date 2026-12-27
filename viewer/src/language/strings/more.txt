@@ -100,3 +100,5 @@ Southern Asia
 Eastern Asia
 Southeast Asia
 Oceania
+System language
+Could not update the AppImage. Check folder permissions and try again.

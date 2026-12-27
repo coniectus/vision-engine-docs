@@ -109,14 +109,14 @@ export interface Seen {
   player?: { corner: Corner; large?: boolean };
 }
 /** What a look for a new version of the app found. */
-export type AppFound = { state: "current" } | { state: "new"; version: string; notes: string; bytes: number };
+export type AppFound = { state: "current" | "manual" } | { state: "new"; version: string; notes: string; bytes: number };
 export interface Settings {
   updateOnOpen: boolean;
   dailyInTray: boolean;
   keepInTray: boolean;
   notifications: boolean;
   theme: string;
-  /** Empty means as in Windows. */
+  /** Empty means as on this computer. */
   language: string;
   textScale: number;
   showHidden: boolean;
@@ -177,6 +177,7 @@ export interface Calls {
 }
 
 export const desktop = isTauri();
+export const linux = desktop && "__DOCS_LINUX__" in window;
 
 export function message(e: unknown): string {
   if (typeof e === "object" && e && "message" in e) return [e.message, "hint" in e && e.hint].filter(Boolean).join(" ");
@@ -211,8 +212,8 @@ export async function call<K extends keyof Calls>(name: K, args: Calls[K][0], on
 }
 
 function openable(address: string): URL | null {
-  if (!URL.canParse(address)) return null;
-  const url = new URL(address);
+  let url: URL;
+  try { url = new URL(address); } catch { return null; }
   if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
   const known = url.hostname === "create.roblox.com" || (url.hostname === "github.com" && url.pathname.startsWith("/Roblox/")) || (url.origin === FILES && url.pathname.startsWith("/assets/")) || (url.hostname === "www.youtube.com" && url.pathname === "/watch");
   return known ? url : null;
@@ -234,10 +235,11 @@ export const host = {
     else window.open(url.href, "_blank", "noopener,noreferrer");
   },
   texts: (texts: Record<string, string>) => invoke("texts", { texts }),
+  trayAvailable: () => invoke<boolean>("tray_available"),
   report: (state: string, busy: boolean) => invoke("tray_status", { state, busy }),
   notify: (body: string, action: "news" | "panel" | "settings") => invoke("notify", { body, action }),
   app: {
-    version: () => invoke<{ version: string; installed: boolean }>("app_version"),
+    version: () => invoke<{ version: string; installed: boolean; manual: boolean }>("app_version"),
     look: () => invoke<AppFound>("app_look"),
     download: (heard: (p: { done: number; total: number | null }) => void) => {
       const progress = new Channel<{ done: number; total: number | null }>();
