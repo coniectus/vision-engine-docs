@@ -6,10 +6,10 @@
 
 **The Roblox engine reference, on your desktop.**
 
-[![Version](https://img.shields.io/github/v/release/coniectus/vision-engine-docs?label=version&color=1f6fb2)](https://github.com/coniectus/vision-engine-docs/releases/latest)
+[![Version](docs/images/pills/version.svg)](https://github.com/coniectus/vision-engine-docs/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/coniectus/vision-engine-docs/total?label=downloads&color=1f6fb2)](https://github.com/coniectus/vision-engine-docs/releases)
-[![Runs on Windows 10 and 11](https://img.shields.io/badge/runs%20on-Windows%2010%20and%2011-1f6fb2)](https://github.com/coniectus/vision-engine-docs/releases/latest)
-[![License: noncommercial](https://img.shields.io/badge/license-noncommercial-1f6fb2)](LICENSE)
+[![Runs on Windows 10 and 11](docs/images/pills/system.svg)](https://github.com/coniectus/vision-engine-docs/releases/latest)
+[![License: noncommercial](docs/images/pills/license.svg)](LICENSE)
 
 [Download](https://github.com/coniectus/vision-engine-docs/releases/latest) · [Watch it with sound](https://coniectus.github.io/vision-engine-docs/) · [Languages](#languages) · [Exports](#exports) · [Privacy](#privacy)
 
