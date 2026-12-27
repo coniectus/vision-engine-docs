@@ -360,8 +360,13 @@ impl Names<'_> {
             let t = self.value_ty(&p.ty);
             let name = {
                 let plain = ident(&p.name);
-                let taken = plain == "self" || m.params[..i].iter().any(|q| ident(&q.name) == plain);
-                if taken { format!("{plain}_{i}") } else { plain }
+                let taken =
+                    plain == "self" || m.params[..i].iter().any(|q| ident(&q.name) == plain);
+                if taken {
+                    format!("{plain}_{i}")
+                } else {
+                    plain
+                }
             };
             let can_omit = p.optional
                 && m.params[i..]
@@ -480,10 +485,16 @@ impl Names<'_> {
             if !self.ts {
                 for (name, ty) in [
                     ("collectgarbage", "((mode: \"count\") -> number)"),
-                    ("loadstring", "((src: string, chunkname: string?) -> (((...any) -> any)?, string?))"),
+                    (
+                        "loadstring",
+                        "((src: string, chunkname: string?) -> (((...any) -> any)?, string?))",
+                    ),
                     ("shared", "any"),
                     ("wait", "((seconds: number?) -> (number, number))"),
-                    ("ypcall", "((f: (...any) -> ...any, ...any) -> (boolean, ...any))"),
+                    (
+                        "ypcall",
+                        "((f: (...any) -> ...any, ...any) -> (boolean, ...any))",
+                    ),
                     ("warn", "((...any) -> ())"),
                 ] {
                     globals.insert(name.into(), BTreeSet::from([ty.to_string()]));

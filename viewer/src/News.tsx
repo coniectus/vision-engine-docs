@@ -1,7 +1,9 @@
 import { host, message, type Change, type Delta, type Ref } from "./api";
+import { locale } from "./language/locale";
 import { amount, groupChanged, groupChanges, splitChanges, title, type ApiChanges } from "./logic";
 import type { Look } from "./icons/pick";
 import { Inline } from "./Prose";
+import { Translated } from "./language/LanguageSettings";
 import { Button, Capped, Fold, Icon, IconButton, KindIcon, LookIcon, Syntax, useData, useUI, Waiting, walk } from "./ui";
 
 export function NewsPage() {
@@ -31,6 +33,7 @@ export function NewsPage() {
           <IconButton id="release-newer" icon="forward" label="Newer release" disabled={at === 0} act={() => pick(items[at - 1]?.release)} />
         </div>
       </div>
+      <Translated />
       <div className="split">
         <aside aria-label="Releases" onKeyDown={(e) => walk(e, '[data-ui="release"]')}>
           <div className="field">
@@ -52,7 +55,7 @@ export function NewsPage() {
 
 function dateOf(date?: string): string {
   const at = date ? new Date(date) : null;
-  return at && !Number.isNaN(at.valueOf()) ? at.toLocaleDateString(undefined, { dateStyle: "long" }) : "";
+  return at && !Number.isNaN(at.valueOf()) ? at.toLocaleDateString(locale.now, { dateStyle: "long" }) : "";
 }
 
 function Release({ release }: { release: number }) {
@@ -72,7 +75,7 @@ function Release({ release }: { release: number }) {
             <h2>{label}</h2>
             <ul className="notes">
               <Capped name={kind} items={list} limit={40}>
-                {(n, i) => <li key={i} data-status={n.status}><LookIcon look={n.status === "pending" ? "clock pending" : kind === "fix" ? "fix plain" : "improvement plain"} /><span><Inline text={n.text} base={url} />{n.status === "pending" && <span className="pending" data-tip="Announced, not switched on yet">Pending</span>}</span></li>}
+                {(n, i) => <li key={i} data-status={n.status}><LookIcon look={n.status === "pending" ? "clock pending" : kind === "fix" ? "fix plain" : "improvement plain"} /><span><span translate="no"><Inline text={n.text} base={url} /></span>{n.status === "pending" && <span className="pending" data-tip="Announced, not switched on yet">Pending</span>}</span></li>}
               </Capped>
             </ul>
           </section>
@@ -108,8 +111,8 @@ function Changes({ api, prefix = "" }: { api: ApiChanges; prefix?: string }) {
 /** An entry that is gone has no page to open, so its name is text. */
 function Name({ to, gone, children }: { to: Ref; gone?: boolean; children: string }) {
   const { open } = useUI();
-  if (gone) return <span className="gone">{children}</span>;
-  return <button type="button" className="link" data-ui="change" data-name={title(to)} data-ref={JSON.stringify(to)} onClick={() => open(to)}>{children}</button>;
+  if (gone) return <span className="gone" translate="no">{children}</span>;
+  return <button type="button" translate="no" className="link" data-ui="change" data-name={title(to)} data-ref={JSON.stringify(to)} onClick={() => open(to)}>{children}</button>;
 }
 
 function Refs({ label, mark, name, list, gone }: { label: string; mark: Look; name: string; list: Delta[]; gone?: boolean }) {

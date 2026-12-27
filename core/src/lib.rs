@@ -3,6 +3,7 @@ mod catalog;
 pub mod creator_docs;
 pub mod export;
 pub mod fetch;
+mod language;
 pub mod model;
 pub mod parse;
 mod published;

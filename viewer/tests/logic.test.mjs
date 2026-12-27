@@ -68,7 +68,8 @@ test("the first sentence survives names and abbreviations", () => {
 
 test("an update starts once and not again within the hour", () => {
   const now = 1_800_000_000, on = { updateOnOpen: true }, ready = (lastCheck) => ({ ready: true, lastCheck });
-  assert.equal(L.shouldStart({ ready: false, lastCheck: null }, { updateOnOpen: false }, now), true);
+  assert.equal(L.shouldStart({ ready: false, lastCheck: null }, { updateOnOpen: false }, now), false);
+  assert.equal(L.shouldStart({ ready: false, lastCheck: null }, on, now), true);
   assert.equal(L.shouldStart(ready(null), on, now), true);
   assert.equal(L.shouldStart(ready({ at: now - 60, state: "current" }), on, now), false);
   assert.equal(L.shouldStart(ready({ at: now - 60, state: "unknown" }), on, now), true);

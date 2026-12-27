@@ -1,4 +1,5 @@
 import type { Access, Change, Delta, Entry, Hit, Kind, Member, Progress, Ref, Settings, Status } from "./api.ts";
+import { locale } from "./language/locale.ts";
 import { plain } from "./markdown.ts";
 
 export const KINDS: Kind[] = ["class", "enum", "datatype", "library", "global", "guide"];
@@ -197,10 +198,10 @@ export function dayWord(at: number, now = Date.now() / 1000): string {
   if (days === 1) return "yesterday";
   const date = new Date(at * 1000);
   const sameYear = date.getFullYear() === new Date(now * 1000).getFullYear();
-  return date.toLocaleDateString(undefined, { day: "numeric", month: "long", year: sameYear ? undefined : "numeric" });
+  return date.toLocaleDateString(locale.now, { day: "numeric", month: "long", year: sameYear ? undefined : "numeric" });
 }
 
-export const stamp = (at: number) => new Date(at * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+export const stamp = (at: number) => new Date(at * 1000).toLocaleString(locale.now, { dateStyle: "medium", timeStyle: "short" });
 
 export function brief(s: Status, now?: number): string {
   if (!s.ready) return "No documentation yet";
@@ -215,13 +216,13 @@ export function bytes(n: number): string {
   return `${n} bytes`;
 }
 
-export const amount = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+export const amount = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString(locale.now)} ${n === 1 ? one : many}`;
 
 /* ---------- Updating ---------- */
 
 export function shouldStart(s: Status, p: Settings, now = Date.now() / 1000): boolean {
-  if (!s.ready) return true;
   if (!p.updateOnOpen) return false;
+  if (!s.ready) return true;
   if (!s.lastCheck || s.lastCheck.state === "unknown") return true;
   const age = now - s.lastCheck.at;
   return age < 0 || age >= 3600;

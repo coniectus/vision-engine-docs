@@ -24,7 +24,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://prod.docsiteassets.roblox.com; media-src https://prod.docsiteassets.roblox.com; frame-src https://www.youtube-nocookie.com; connect-src ipc: http://ipc.localhost http://127.0.0.1:* http://localhost:*"
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://prod.docsiteassets.roblox.com; media-src https://prod.docsiteassets.roblox.com; frame-src https://www.youtube-nocookie.com; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:* http://localhost:*"
     }
   },
   "bundle": {
@@ -39,6 +39,45 @@
     ],
     "copyright": "© 2026 coniectus",
     "publisher": "coniectus",
-    "category": "DeveloperTool"
+    "category": "DeveloperTool",
+    "licenseFile": "../../LICENSE",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "installer.nsh",
+        "languages": [
+          "English",
+          "Spanish",
+          "PortugueseBR",
+          "French",
+          "German",
+          "Italian",
+          "Dutch",
+          "Polish",
+          "Russian",
+          "Ukrainian",
+          "Turkish",
+          "SimpChinese",
+          "TradChinese",
+          "Japanese",
+          "Korean",
+          "Vietnamese",
+          "Indonesian",
+          "Arabic"
+        ],
+        "displayLanguageSelector": false
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY3RkUyMTY0REVFRDNFNzkKUldSNVB1M2VaQ0grWnkrUXpJYkdYNlU2RHVCY3ZMeUlBU0lCbWpkM3I2OVdSdHF2M0JoMmU4eVYK",
+      "endpoints": [
+        "https://github.com/coniectus/vision-engine-docs/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "basicUi"
+      }
+    }
   }
 }

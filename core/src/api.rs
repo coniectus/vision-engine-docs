@@ -1,4 +1,4 @@
-use crate::{catalog::Catalog, export, update, Store};
+use crate::{catalog::Catalog, export, language, update, Store};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::{
@@ -92,6 +92,10 @@ pub struct Api {
     network: Arc<dyn update::Network>,
     /// One sound at a time, so many at once do not fill the memory.
     sound: Mutex<()>,
+    /// One language at a time, so two requests do not write the same file.
+    language: Mutex<()>,
+    /// 1 while languages may arrive, 2 when the app is about to end.
+    arriving: AtomicU8,
     page_limit: Option<u32>,
     disturb: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
 }
@@ -117,6 +121,8 @@ impl Api {
             running: AtomicU8::new(0),
             network,
             sound: Mutex::new(()),
+            language: Mutex::new(()),
+            arriving: AtomicU8::new(1),
             page_limit: None,
             disturb: None,
         };
@@ -224,6 +230,10 @@ impl Api {
         if !args.is_object() {
             return Err(ApiError::invalid());
         }
+        if name == "language.stop" {
+            self.arriving.store(2, Ordering::Release);
+            return Ok(json!({"stopped":true}));
+        }
         if name == "update.cancel" {
             return Ok(
                 json!({"cancelled":self.running.compare_exchange(1,2,Ordering::AcqRel,Ordering::Acquire).is_ok()}),
@@ -270,6 +280,25 @@ impl Api {
                 drop(store);
                 self.sound(field("url")?, &chosen)
             }
+            "language.list" => Ok(language::list(&self.path)),
+            "language.load" => {
+                drop(store);
+                let _one = self.language.lock().unwrap_or_else(|p| p.into_inner());
+                self.arriving.store(1, Ordering::Release);
+                language::load(
+                    &self.path,
+                    self.network.as_ref(),
+                    field("code")?,
+                    &self.arriving,
+                    &mut progress,
+                )
+            }
+            "language.file" => language::file(&self.path, field("code")?, field("part")?),
+            "language.remove" => {
+                drop(store);
+                let _one = self.language.lock().unwrap_or_else(|p| p.into_inner());
+                language::remove(&self.path, field("code")?)
+            }
             "settings.set" => settings(&store, Some(&args["changes"])),
             _ => {
                 store.conn.execute_batch("BEGIN")?;
@@ -313,7 +342,7 @@ fn media(saved: &Value) -> Value {
     out
 }
 fn settings(s: &Store, changes: Option<&Value>) -> Result<Value, ApiError> {
-    let mut value = json!({"updateOnOpen":true,"dailyInTray":false,"keepInTray":true,"notifications":true,"theme":"dark","textScale":1.0,"showHidden":false,"recent":[],"pinned":[],"seen":{}});
+    let mut value = json!({"updateOnOpen":true,"dailyInTray":false,"keepInTray":true,"notifications":true,"theme":"dark","language":"","textScale":1.0,"showHidden":false,"recent":[],"pinned":[],"seen":{}});
     if changes.is_some() {
         s.conn.execute_batch("BEGIN IMMEDIATE")?
     }
@@ -330,7 +359,7 @@ fn settings(s: &Store, changes: Option<&Value>) -> Result<Value, ApiError> {
                 "updateOnOpen" | "dailyInTray" | "keepInTray" | "notifications" | "showHidden" => {
                     v.is_boolean()
                 }
-                "theme" => v.is_string(),
+                "theme" | "language" => v.is_string(),
                 "textScale" => v.as_f64().is_some_and(|f| f > 0.0),
                 "recent" | "pinned" => v.is_array(),
                 "media" => v.is_object(),

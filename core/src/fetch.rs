@@ -22,7 +22,13 @@ const ALLOWED_HOSTS: &[&str] = &[
 ];
 /// Pages show their files from here. Only `get_sound` may read them.
 const MEDIA_HOST: &str = "prod.docsiteassets.roblox.com";
+/// Translation models come from here. Only `get_model` may read them.
+const MODEL_HOST: &str = "firefox-settings-attachments.cdn.mozilla.net";
 pub const SOUND_LIMIT: usize = 20 << 20;
+pub const MODEL_LIMIT: usize = 64 << 20;
+const TIME: Duration = Duration::from_secs(45);
+/// A slow connection needs a while for the largest model.
+const MODEL_TIME: Duration = Duration::from_secs(900);
 const PAUSE: Duration = Duration::from_millis(300);
 
 pub fn sha256_hex(bytes: &[u8]) -> String {
@@ -55,6 +61,18 @@ pub trait Network: Send + Sync {
     /// The bytes of one sound of the documentation, up to `SOUND_LIMIT`.
     fn get_sound(&self, url: &str, stop: &AtomicU8) -> Result<Vec<u8>, ApiError> {
         self.get(url, stop)
+    }
+    /// One file of a translation model, up to `MODEL_LIMIT`.
+    /// `seen` hears how many bytes are here.
+    fn get_model(
+        &self,
+        url: &str,
+        stop: &AtomicU8,
+        seen: &mut dyn FnMut(u64),
+    ) -> Result<Vec<u8>, ApiError> {
+        let data = self.get(url, stop)?;
+        seen(data.len() as u64);
+        Ok(data)
     }
     /// Several addresses in order, for a source that allows two requests at once.
     fn get_pair(&self, urls: &[String], stop: &AtomicU8) -> Vec<Result<Vec<u8>, ApiError>> {
@@ -98,7 +116,7 @@ impl Http {
             .user_agent("vw-docs/0.1 (Vision Engine Docs)")
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(8))
-            .timeout(Duration::from_secs(45))
+            .timeout(TIME)
             .build()
             .map_err(|_| offline())?;
         Ok(slot.insert(client).clone())
@@ -135,11 +153,22 @@ impl Http {
         self.fetch_up_to(url, stop, cap)
     }
     fn fetch_up_to(&self, url: &str, stop: &AtomicU8, cap: usize) -> Result<Vec<u8>, ApiError> {
+        self.read_up_to(url, stop, cap, TIME, &mut |_| {})
+    }
+    fn read_up_to(
+        &self,
+        url: &str,
+        stop: &AtomicU8,
+        cap: usize,
+        time: Duration,
+        seen: &mut dyn FnMut(u64),
+    ) -> Result<Vec<u8>, ApiError> {
         let client = self.client()?;
         self.wait(stop)?;
         // Large pages answer 502 to clients that do not accept compression.
         let mut response = client
             .get(url)
+            .timeout(time)
             .header("accept-encoding", "gzip")
             .send()
             .map_err(|_| offline())?;
@@ -174,6 +203,7 @@ impl Http {
                 return Err(too_large());
             }
             data.extend_from_slice(&chunk[..n]);
+            seen(data.len() as u64);
         }
         if expected.is_some_and(|length| length != data.len() as u64) {
             return Err(offline());
@@ -202,6 +232,15 @@ impl Network for Http {
     fn get_sound(&self, url: &str, stop: &AtomicU8) -> Result<Vec<u8>, ApiError> {
         ensure_host(url, &[MEDIA_HOST])?;
         self.fetch_up_to(url, stop, SOUND_LIMIT)
+    }
+    fn get_model(
+        &self,
+        url: &str,
+        stop: &AtomicU8,
+        seen: &mut dyn FnMut(u64),
+    ) -> Result<Vec<u8>, ApiError> {
+        ensure_host(url, &[MODEL_HOST])?;
+        self.read_up_to(url, stop, MODEL_LIMIT, MODEL_TIME, seen)
     }
     fn get_pair(&self, urls: &[String], stop: &AtomicU8) -> Vec<Result<Vec<u8>, ApiError>> {
         std::thread::scope(|scope| {

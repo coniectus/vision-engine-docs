@@ -11,6 +11,10 @@ import { DevInspect } from "./DevInspect";
 import { EntryPage } from "./Entry";
 import { ExportPage } from "./Export";
 import { Find, Layer, Toasts, type Menu, type Shown } from "./Layers";
+import { interfaceCodes, say, showInterface, shownLocale } from "./language/interface";
+import { pickLanguage } from "./language/languages";
+import { locale } from "./language/locale";
+import { chooseLanguage } from "./language/translator";
 import { LibraryPage } from "./Library";
 import { idOf, remember, symbolOf, title } from "./logic";
 import type { Media } from "./media";
@@ -20,6 +24,8 @@ import { NewsPage } from "./News";
 import { SearchPage, useOptions, type Command, type Option } from "./Search";
 import { SCALES, SettingsPage } from "./Settings";
 import { useStore, type Toast } from "./store";
+import { AppWatch, lookForVersion } from "./AppVersion";
+import { Terms, TERMS } from "./Terms";
 import { FirstStart, UpdatePanel } from "./Update";
 import { Icon, IconButton, Problem, Looks, Tips, UI, useLooks, useUI, type Context, type Place, type Route } from "./ui";
 import { Guard } from "./Broken";
@@ -27,6 +33,9 @@ import { families } from "./icons/classIcons";
 
 const PLACES: Record<Place, string> = { search: "Search", library: "Library", news: "What's new", export: "Export", settings: "Settings" };
 const places = Object.keys(PLACES) as Place[];
+
+/** What the tray and Windows say for the app. */
+const OUTSIDE = ["Open", "Search", "Update now", "What's new", "Quit", "Still running in the tray. You can change that in Settings."];
 
 interface Visit {
   route: Route;
@@ -47,7 +56,7 @@ function App() {
   const trail = useRef<{ past: Visit[]; future: Visit[]; restore?: Visit; places: Partial<Record<string, Visit>> }>({ past: [], future: [], places: {} });
 
   const toast = (t: Toast) => setToasts((list) => [...list.filter((x) => x.text !== t.text).slice(-2), { ...t, id: ++toastId.current }]);
-  const store = useStore(toast, () => go({ page: "news" }));
+  const store = useStore(toast, () => go({ page: "news" }), (s) => (s.seen.terms ?? 0) >= TERMS);
   const { settings, status, save } = store;
   const pins = useRef<Ref[]>([]);
   pins.current = settings?.pinned ?? [];
@@ -118,13 +127,35 @@ function App() {
     root.style.fontSize = `${Math.min(2, Math.max(1, settings?.textScale || 1)) * 100}%`;
   }, [settings?.theme, settings?.textScale]);
 
+  /* The interface waits for its texts, so it never shows English first. */
+  const language = settings && (settings.language || pickLanguage(navigator.languages, interfaceCodes));
+  const [spoken, setSpoken] = useState<string>();
+  useEffect(() => {
+    if (!language) return;
+    void chooseLanguage(language);
+    void showInterface(language).then(() => {
+      locale.now = shownLocale();
+      setSpoken(language);
+      if (desktop) void host.texts(Object.fromEntries(OUTSIDE.map((text) => [text, say(text)]))).catch(() => undefined);
+    });
+  }, [language]);
+
   const drop = (id: number) => setToasts((list) => list.filter((t) => t.id !== id));
   const notices = <Toasts list={toasts} drop={drop} />;
-  if (!settings || !status)
+  if (!settings || !status || !spoken)
     return (
       <div className="app" data-gizmo="gzm-engine-docs">
         <TitleBar toast={toast} />
         <div className="opening">{store.error ? <Problem text={store.error} retry={() => void store.load()} /> : <p className="muted late" role="status">Opening the library</p>}</div>
+        <Ready />
+        {notices}
+      </div>
+    );
+  if ((settings.seen.terms ?? 0) < TERMS)
+    return (
+      <div className="app" data-gizmo="gzm-engine-docs">
+        <TitleBar toast={toast} />
+        <Terms settings={settings} save={(changes) => { save(changes); store.begin(); }} toast={toast} />
         <Ready />
         {notices}
       </div>
@@ -148,6 +179,7 @@ function App() {
         {notices}
         <Tips />
         <Ring />
+        <AppWatch />
       </div>
     </UI.Provider>
   );
@@ -212,6 +244,7 @@ function Shell({ main, visitKey, visit, travel, canBack, canForward, onFocusMove
     ...(ref ? [{ id: "copy", label: `Copy ${symbolOf(ref)}`, icon: "copy" as const, act: () => copy(symbolOf(ref)) }, { id: "pin", label: isPinned({ kind: ref.kind, name: ref.name }) ? `Unpin ${ref.name}` : `Pin ${ref.name}`, icon: "pin" as const, act: () => togglePin({ kind: ref.kind, name: ref.name }) }] : []),
     ...places.slice(1).map((p) => ({ id: p, label: PLACES[p], icon: p, act: () => visit(p) })),
     job.busy ? { id: "stop", label: "Stop the update", icon: "stop", act: () => void store.stop() } : { id: "update", label: "Update now", icon: "update", act: () => { setPanel(true); void store.run(true); } },
+    ...(desktop ? [{ id: "app-update", label: "Check for updates", icon: "update" as const, act: () => { visit("settings"); void lookForVersion(); } }] : []),
     { id: "find", label: "Find on this page", icon: "search", keys: "Ctrl+F", act: () => setFinding(true) },
     { id: "theme", label: settings.theme === "light" ? "Dark theme" : "Light theme", icon: "settings", act: () => save({ theme: settings.theme === "light" ? "dark" : "light" }) },
     ...(scale < SCALES.length - 1 ? [{ id: "larger", label: "Larger text", icon: "plus" as const, act: () => save({ textScale: SCALES[scale + 1] }) }] : []),

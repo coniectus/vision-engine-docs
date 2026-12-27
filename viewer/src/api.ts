@@ -98,16 +98,24 @@ export interface Seen {
   exportFormat?: string;
   exportFolder?: string;
   freeze?: boolean;
+  /** The version of the terms that the reader agreed to. */
+  terms?: number;
+  /** Missing counts as yes. */
+  appOnOpen?: boolean;
   /** Missing counts as yes. */
   keepPlaying?: boolean;
   player?: { corner: Corner; large?: boolean };
 }
+/** What a look for a new version of the app found. */
+export type AppFound = { state: "current" } | { state: "new"; version: string; notes: string; bytes: number };
 export interface Settings {
   updateOnOpen: boolean;
   dailyInTray: boolean;
   keepInTray: boolean;
   notifications: boolean;
   theme: string;
+  /** Empty means as in Windows. */
+  language: string;
   textScale: number;
   showHidden: boolean;
   recent: Ref[];
@@ -156,6 +164,10 @@ export interface Calls {
   "update.cancel": [None, { cancelled: boolean }];
   "update.history": [None, { items: { id: string; at: number; summary: string; parts: unknown; canUndo: boolean }[] }];
   "update.undo": [{ id: string }, Status];
+  "language.list": [None, { languages: { code: string; version: string; bytes: number; parts: string[]; ready: boolean }[] }];
+  "language.load": [{ code: string }, { ready: boolean }];
+  "language.file": [{ code: string; part: string }, { data: string }];
+  "language.remove": [{ code: string }, { ready: boolean }];
   "media.sound": [{ url: string }, { type: string; bytes: number; data: string }];
   "export.list": [None, { formats: { id: string; title: string; forWhom: string; files: string[]; needs: string[] }[] }];
   "export.preview": [{ format: string; scope: Scope; folder?: string }, Preview];
@@ -219,7 +231,20 @@ export const host = {
     if (desktop) await invoke("open_link", { url: url.href });
     else window.open(url.href, "_blank", "noopener,noreferrer");
   },
+  texts: (texts: Record<string, string>) => invoke("texts", { texts }),
   report: (state: string, busy: boolean) => invoke("tray_status", { state, busy }),
-  notify: (body: string, action: "news" | "panel") => invoke("notify", { body, action }),
+  notify: (body: string, action: "news" | "panel" | "settings") => invoke("notify", { body, action }),
+  app: {
+    version: () => invoke<{ version: string; installed: boolean }>("app_version"),
+    look: () => invoke<AppFound>("app_look"),
+    download: (heard: (p: { done: number; total: number | null }) => void) => {
+      const progress = new Channel<{ done: number; total: number | null }>();
+      progress.onmessage = heard;
+      return invoke("app_download", { progress });
+    },
+    install: () => invoke("app_install"),
+    page: () => invoke("app_page"),
+    license: () => invoke("app_license"),
+  },
   quit: () => invoke("quit"),
 };

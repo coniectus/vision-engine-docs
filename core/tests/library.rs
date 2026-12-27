@@ -7,7 +7,10 @@ use rusqlite::Connection;
 use serde_json::{json, Value};
 use std::{
     path::Path,
-    sync::{mpsc, Arc, Mutex},
+    sync::{
+        atomic::{AtomicU8, Ordering},
+        mpsc, Arc, Mutex,
+    },
 };
 use vw_docs_core::{api::Api, fetch::Network};
 use world::*;
@@ -231,6 +234,45 @@ fn reading_goes_on_and_stopping_works_during_an_update() {
         assert_eq!(report["parts"][1]["state"], "failed");
     });
     assert_eq!(call(&api, "update.cancel", json!({}))["cancelled"], false);
+}
+/// A transfer that only ends when it is told to.
+struct Endless(Mutex<mpsc::Sender<()>>);
+impl Network for Endless {
+    fn get(&self, _: &str, stop: &AtomicU8) -> Result<Vec<u8>, vw_docs_core::api::ApiError> {
+        self.0.lock().unwrap().send(()).unwrap();
+        for _ in 0..500 {
+            if stop.load(Ordering::Acquire) == 2 {
+                return Err(vw_docs_core::api::ApiError::new("cancelled", "Stopped."));
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        panic!("nobody stopped it")
+    }
+}
+#[test]
+fn a_language_on_its_way_stops_and_can_be_asked_for_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let (arrived, wait) = mpsc::channel();
+    let api = Api::with_network(
+        dir.path().join("a.sqlite"),
+        Arc::new(Endless(Mutex::new(arrived))),
+    )
+    .unwrap();
+    for _ in 0..2 {
+        std::thread::scope(|scope| {
+            let load = scope.spawn(|| api.call("language.load", json!({"code":"es"}), |_| {}));
+            wait.recv().unwrap();
+            // Removing waits for the transfer, so nothing of it is left behind.
+            let remove = scope.spawn(|| api.call("language.remove", json!({"code":"es"}), |_| {}));
+            call(&api, "language.stop", json!({}));
+            assert_eq!(load.join().unwrap().unwrap_err().code, "cancelled");
+            assert!(remove.join().unwrap().is_ok());
+        });
+        let left = std::fs::read_dir(dir.path().join("languages"))
+            .unwrap()
+            .count();
+        assert_eq!(left, 0);
+    }
 }
 #[test]
 fn saved_settings_win_and_wrong_ones_are_refused() {

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { call, message, type Calls, type Kind, type Ref, type Settings, type Status } from "./api";
 import { lookOf, shapeOf, type AnyKind, type Look } from "./icons/pick";
+import { Words } from "./language/Words";
 import { lex } from "./logic";
 import { handOver } from "./motion";
 import type { Store, Toast } from "./store";
@@ -159,9 +160,12 @@ const paths = {
 } as const;
 export type Glyph = keyof typeof paths;
 
+/** Drawings that point along the line, so a mirrored window turns them. */
+const SIDED = new Set<Glyph>(["back", "forward", "chevron"]);
+
 export function Icon({ name, className }: { name: Glyph; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className ? `icon ${className}` : "icon"} fill={name === "pinned" ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className ? `icon ${className}` : "icon"} data-side={SIDED.has(name) || undefined} fill={name === "pinned" ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d={paths[name]} />
     </svg>
   );
@@ -283,7 +287,7 @@ export function Code({ text, title, id = "copy-example", language = "luau" }: { 
   return (
     <figure className="code">
       <figcaption>
-        <span>{title}</span>
+        <span>{title && <Words text={title} />}</span>
         <button type="button" className="button quiet" data-ui={id} onClick={() => copy(text, id === "copy-example" ? "Example copied" : "Copied")}>
           <Icon name="copy" />Copy
         </button>

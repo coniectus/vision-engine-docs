@@ -1,5 +1,6 @@
 import { kinds, type Kind } from "./api";
-import { KINDS, sentence } from "./logic";
+import { KINDS } from "./logic";
+import { Words } from "./language/Words";
 import { Capped, Icon, KindIcon, Segments, useData, useUI, Waiting, walk } from "./ui";
 
 const folderName = (path: string) => {
@@ -42,8 +43,8 @@ export function LibraryPage() {
               {(it) => (
                 <button type="button" className="row" key={it.name} data-ui="library-item" data-name={it.name} data-ref={JSON.stringify({ kind, name: it.name })} onClick={() => open({ kind, name: it.name })}>
                   <KindIcon kind={kind} name={it.name} />
-                  <span className="name" translate="no"><b className={kind === "guide" ? "words" : undefined}>{it.name}</b></span>
-                  <span className="about">{sentence(it.summary)}</span>
+                  <span className="name" translate="no"><b className={kind === "guide" ? "words" : undefined}>{kind === "guide" ? <Words text={it.name} /> : it.name}</b></span>
+                  <span className="about"><Words text={it.summary} first /></span>
                   <span className="marks">{it.deprecated && <span className="flagged">Deprecated</span>}</span>
                 </button>
               )}

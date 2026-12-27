@@ -5,6 +5,8 @@ import { plain } from "./markdown";
 import { counted, mediaIn } from "./media";
 import { MediaItem, MediaLine, OnceProvider } from "./Stage";
 import { Inline, Prose } from "./Prose";
+import { Words } from "./language/Words";
+import { Translated } from "./language/LanguageSettings";
 import { Capped, Code, Fold, Icon, IconButton, KindIcon, LookIcon, Segments, Syntax, toggled, useData, useUI, Waiting, walk } from "./ui";
 
 export const KIND_WORD: Record<Kind, string> = { class: "Class", enum: "Enum", datatype: "Data type", library: "Library", global: "Global", guide: "Guide" };
@@ -59,10 +61,10 @@ function Loaded({ entry }: { entry: Entry }) {
   };
   return (
     <OnceProvider value={here}>
-    <article data-ui="entry" data-name={entry.name} translate="no" data-ref={JSON.stringify(self)}>
+    <article data-ui="entry" data-name={entry.name} data-ref={JSON.stringify(self)}>
       <header className="entry-head">
         <KindIcon kind={entry.kind} name={entry.name} />
-        <h1>{entry.name}</h1>
+        <h1 translate="no">{guide ? <Words text={entry.name} /> : entry.name}</h1>
         <span className="muted">{KIND_WORD[entry.kind]}</span>
         <div className="tools">
           {entry.kind === "class" && (
@@ -75,12 +77,13 @@ function Loaded({ entry }: { entry: Entry }) {
         </div>
       </header>
       {entry.deprecated && <Deprecated text={entry.deprecated} />}
+      {!route.map && <Translated />}
       {route.map ? (
         <MapView entry={entry} />
       ) : (
         <>
           <MediaLine texts={texts} then={openRest} />
-          {first && <p className="lead"><Inline text={sentenceSource(entry.summary, first) || first} base={entry.url} /></p>}
+          {first && <p className="lead" translate="no"><Inline text={sentenceSource(entry.summary, first) || first} base={entry.url} /></p>}
           {rest && <Fold name="about" label={<>More about it{inRest && <span className="muted">{inRest}</span>}</>}><Prose text={rest} base={entry.url} /></Fold>}
           <Samples list={own} name="entry" />
           {entry.interactive && <p className="muted" data-ui="interactive">This page is interactive. <button type="button" className="link web" data-ui="web-link" onClick={() => host.link(entry.url).catch((e) => toast({ text: message(e), tone: "bad" }))}>Open it on create.roblox.com</button>.</p>}
@@ -101,7 +104,7 @@ function Deprecated({ text }: { text: string }) {
   return (
     <p className="flag">
       <Icon name="alert" />
-      <span>{plainWord ? "Deprecated. Do not use it in new work." : <Inline text={text} />}</span>
+      <span>{plainWord ? "Deprecated. Do not use it in new work." : <span translate="no"><Inline text={text} /></span>}</span>
     </p>
   );
 }
@@ -111,7 +114,7 @@ function Samples({ list, name }: { list: Sample[]; name: string }) {
   const draw = (s: Sample, i: number) => (
     <div key={i}>
       <Code text={s.code} title={s.title || "Example"} language={s.language} />
-      {s.description && <p className="muted small"><Inline text={sentence(s.description)} /></p>}
+      {s.description && <p className="muted small" translate="no"><Inline text={sentence(s.description)} /></p>}
     </div>
   );
   return (
@@ -185,8 +188,8 @@ function Items({ entry, items }: { entry: Entry; items: NonNullable<Entry["items
             <div key={it.name}>
             <button type="button" className="row member" data-ui="member" data-name={it.name} data-ref={JSON.stringify({ kind: "enum", name: entry.name, member: it.name })} aria-label={`Copy ${name}`} onClick={() => copy(name)}>
               <KindIcon kind="enumItem" />
-              <span className="name"><b>{it.name}</b> <span className="syn-number">{it.value}</span></span>
-              <span className="about">{sentence(it.summary)}</span>
+              <span className="name"><b translate="no">{it.name}</b> <span className="syn-number">{it.value}</span></span>
+              <span className="about"><Words text={it.summary} first /></span>
               <span className="marks">{it.deprecated && <span className="flagged">Deprecated</span>}<Icon name="copy" className="faint" /></span>
             </button>
             {shows.length > 0 && <div className="item-media">{shows.map((m) => <MediaItem key={m.address} media={m} />)}</div>}
@@ -208,8 +211,8 @@ function MemberGroup({ group, entry, searching }: { group: Group; entry: Entry; 
       {group.inherited && (
         <button type="button" className="row ancestor" data-ui="ancestor" data-name={group.name} aria-expanded={open} onClick={() => patch({ open: toggled(route.open, key) })}>
           <Icon name={open ? "down" : "chevron"} />
-          <span className="name">From <b>{group.name}</b></span>
-          <span className="about">{!open && group.members.slice(0, 5).map((m) => m.name).join(", ")}</span>
+          <span className="name">From <b translate="no">{group.name}</b></span>
+          <span className="about" translate="no">{!open && group.members.slice(0, 5).map((m) => m.name).join(", ")}</span>
           <span className="marks">{group.members.length}</span>
         </button>
       )}
@@ -237,11 +240,11 @@ function MemberRow({ m, entry, id }: { m: Member; entry: Entry; id: string }) {
       <button type="button" className="row member" data-ui="member" data-name={m.name} data-kind={m.kind} data-ref={JSON.stringify({ kind: entry.kind, name: entry.name, member: m.name })} aria-expanded={open} onClick={() => patch({ open: toggled(route.open, id) })}>
         <KindIcon kind={m.kind} />
         <span className="name">
-          <b className={m.deprecated ? "struck" : undefined}>{m.name}</b>
-          {(call || m.kind === "event") && <span className="syn-operator">({m.params.map((p) => p.name).join(", ")})</span>}
-          {type && <span className="syn-type"> {type}</span>}
+          <b translate="no" className={m.deprecated ? "struck" : undefined}>{m.name}</b>
+          {(call || m.kind === "event") && <span className="syn-operator" translate="no">({m.params.map((p) => p.name).join(", ")})</span>}
+          {type && <span className="syn-type" translate="no"> {type}</span>}
         </span>
-        <span className="about">{sentence(m.summary)}</span>
+        <span className="about"><Words text={m.summary} first /></span>
         <span className="marks">
           {m.yields && <Mark icon="wait" label="Waits for an answer" />}
           {m.deprecated && <span className="flagged">Deprecated</span>}
@@ -315,7 +318,7 @@ function MapView({ entry }: { entry: Entry }) {
   const chain = [...map.chain.filter((n) => n !== entry.name)].reverse();
   const node = (name: string, depth: number, here = false, note?: string) => (
     <button type="button" className="node" key={name} style={{ "--depth": depth } as React.CSSProperties} data-ui="map-link" data-name={name} data-ref={JSON.stringify({ kind: "class", name })} aria-current={here ? "true" : undefined} onClick={() => (here ? undefined : open({ kind: "class", name }, { map: true }))}>
-      <KindIcon kind="class" name={name} /><b>{name}</b>{note && <span className="muted">{note}</span>}
+      <KindIcon kind="class" name={name} /><b translate="no">{name}</b>{note && <span className="muted">{note}</span>}
     </button>
   );
   const links = (["usedBy", "uses"] as const).map((direction) => ({ direction, list: map.links.filter((l) => l.direction === direction && l.to !== entry.name) }));
@@ -337,7 +340,7 @@ function MapView({ entry }: { entry: Entry }) {
               {(l) => (
                 <button type="button" className="row" key={l.kind + l.to} data-ui="map-link" data-name={l.to} data-ref={JSON.stringify({ kind: l.kind, name: l.to })} onClick={() => open({ kind: l.kind, name: l.to })}>
                   <KindIcon kind={l.kind} name={l.to} />
-                  <span className="name"><b>{l.to}</b></span>
+                  <span className="name"><b translate="no">{l.to}</b></span>
                   <span className="about">{through(l.via)}</span>
                 </button>
               )}

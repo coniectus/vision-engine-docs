@@ -1,7 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod updates;
+
 use serde_json::{json, Value};
 use std::{
+    collections::HashMap,
     path::PathBuf,
     sync::{
         atomic::{AtomicBool, Ordering},
@@ -25,15 +28,24 @@ struct State {
     keep: AtomicBool,
     notifications: AtomicBool,
     seen: AtomicBool,
+    texts: Mutex<HashMap<String, String>>,
 }
 #[derive(Default)]
 struct Lifecycle {
     calls: usize,
     quitting: bool,
 }
-struct UpdateItem(MenuItem<tauri::Wry>);
+/// The entries of the tray menu with their English texts.
+struct Items(Vec<(&'static str, MenuItem<tauri::Wry>)>);
+const UPDATE: &str = "Update now";
+const STILL_HERE: &str = "Still running in the tray. You can change that in Settings.";
 
 impl State {
+    /// A text of the window side in the language of the interface.
+    fn say(&self, text: &str) -> String {
+        let texts = self.texts.lock().unwrap_or_else(|e| e.into_inner());
+        texts.get(text).cloned().unwrap_or_else(|| text.to_owned())
+    }
     fn api(&self) -> Result<Arc<Api>, ApiError> {
         let mut slot = self.api.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(api) = slot.as_ref() {
@@ -161,11 +173,29 @@ fn tray_status(app: AppHandle, state: String, busy: bool) -> Result<(), String> 
     let tray = app.tray_by_id("docs").ok_or("Tray icon unavailable.")?;
     let text = state.chars().take(100).collect::<String>();
     tray.set_tooltip(Some(&text)).map_err(|e| e.to_string())?;
-    app.state::<UpdateItem>()
-        .0
-        .set_text(if busy { &text } else { "Update now" })
-        .and_then(|_| app.state::<UpdateItem>().0.set_enabled(!busy))
-        .map_err(|e| e.to_string())
+    let label = if busy {
+        text
+    } else {
+        app.state::<Arc<State>>().say(UPDATE)
+    };
+    for (name, item) in &app.state::<Items>().0 {
+        if *name == UPDATE {
+            item.set_text(&label)
+                .and_then(|_| item.set_enabled(!busy))
+                .map_err(|e| e.to_string())?
+        }
+    }
+    Ok(())
+}
+/// The interface knows the languages, so it hands over what the tray and the notifications say.
+#[tauri::command]
+fn texts(app: AppHandle, texts: HashMap<String, String>) -> Result<(), String> {
+    let state = app.state::<Arc<State>>();
+    *state.texts.lock().unwrap_or_else(|e| e.into_inner()) = texts;
+    for (name, item) in &app.state::<Items>().0 {
+        item.set_text(state.say(name)).map_err(|e| e.to_string())?
+    }
+    Ok(())
 }
 /// Windows drops notifications of an identifier it does not know, which is any copy that was not installed.
 #[cfg(windows)]
@@ -214,7 +244,7 @@ fn notify(app: AppHandle, body: String, action: String) -> Result<(), String> {
             return Ok(());
         }
     }
-    if !matches!(action.as_str(), "news" | "panel") {
+    if !matches!(action.as_str(), "news" | "panel" | "settings") {
         return Err("Unsupported notification target.".into());
     }
     notification(&app, &body, &action)
@@ -227,13 +257,7 @@ fn hide(app: &AppHandle) {
         dispatch(app, "hide");
         let state = app.state::<Arc<State>>();
         if state.notifications.load(Ordering::Acquire) && !state.seen.swap(true, Ordering::AcqRel) {
-            if notification(
-                app,
-                "Still running in the tray. You can change that in Settings.",
-                "settings",
-            )
-            .is_ok()
-            {
+            if notification(app, &state.say(STILL_HERE), "settings").is_ok() {
                 dispatch(app, "seen-tray");
             } else {
                 state.seen.store(false, Ordering::Release)
@@ -241,30 +265,41 @@ fn hide(app: &AppHandle) {
         }
     }
 }
+/// Takes no more calls, stops what is on its way and waits until nothing uses the library.
+fn quiet(state: &State) {
+    state
+        .lifecycle
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .quitting = true;
+    // A queued worker can enter update.run after the first cancellation request.
+    while state
+        .lifecycle
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .calls
+        != 0
+    {
+        if let Some(api) = state.api.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+            let _ = api.call("update.cancel", json!({}), |_| {});
+            let _ = api.call("language.stop", json!({}), |_| {});
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
 #[tauri::command]
 fn quit(app: AppHandle) {
     let state = app.state::<Arc<State>>().inner().clone();
+    if state
+        .lifecycle
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .quitting
     {
-        let mut life = state.lifecycle.lock().unwrap_or_else(|e| e.into_inner());
-        if life.quitting {
-            return;
-        }
-        life.quitting = true;
+        return;
     }
     std::thread::spawn(move || {
-        // A queued worker can enter update.run after the first cancellation request.
-        while state
-            .lifecycle
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .calls
-            != 0
-        {
-            if let Some(api) = state.api.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
-                let _ = api.call("update.cancel", json!({}), |_| {});
-            }
-            std::thread::sleep(Duration::from_millis(100));
-        }
+        quiet(&state);
         app.exit(0)
     });
 }
@@ -274,17 +309,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             reveal(app, "show")
         }))
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::Found::default())
         .manage(Arc::new(State::default()))
         .setup(|app| {
             let item =
                 |id: &str, label: &str| MenuItem::with_id(app, id, label, true, None::<&str>);
-            let open = item("open", "Open")?;
-            let search = item("search", "Search")?;
-            let update = item("update", "Update now")?;
-            let news = item("news", "What's new")?;
-            let exit = item("quit", "Quit")?;
-            let menu = Menu::with_items(app, &[&open, &search, &update, &news, &exit])?;
-            app.manage(UpdateItem(update));
+            let items = vec![
+                ("Open", item("open", "Open")?),
+                ("Search", item("search", "Search")?),
+                (UPDATE, item("update", UPDATE)?),
+                ("What's new", item("news", "What's new")?),
+                ("Quit", item("quit", "Quit")?),
+            ];
+            let entries: Vec<&dyn tauri::menu::IsMenuItem<tauri::Wry>> =
+                items.iter().map(|(_, it)| it as _).collect();
+            let menu = Menu::with_items(app, &entries)?;
+            app.manage(Items(items));
             let icon = app
                 .default_window_icon()
                 .ok_or("Missing application icon")?
@@ -350,7 +391,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             open_folder,
             open_link,
             tray_status,
+            texts,
             notify,
+            updates::app_version,
+            updates::app_look,
+            updates::app_download,
+            updates::app_install,
+            updates::app_page,
+            updates::app_license,
             quit
         ])
         .run(tauri::generate_context!())?;

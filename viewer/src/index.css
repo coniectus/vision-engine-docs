@@ -896,6 +896,40 @@
   .search-page .empty { padding-inline: var(--space-3); }
   .more-results { padding: var(--space-3); font-size: var(--type-sm); }
 
+  /* ---------- Terms and version ---------- */
+
+  .terms { grid-column: 1 / -1; display: grid; align-content: center; justify-self: center; gap: var(--space-5); width: 100%; max-width: 40rem; padding: var(--space-6) var(--space-5); overflow-y: auto; }
+  .terms ul { display: grid; gap: var(--space-3); padding: 0; list-style: none; }
+  .terms li { display: flex; gap: var(--space-3); color: var(--text-secondary); }
+  .terms li > .icon { flex: none; margin-block-start: 0.2rem; color: var(--accent); }
+  .app-notes summary { padding-block: var(--space-2); color: var(--accent); font-weight: 500; cursor: pointer; }
+  .app-notes p { max-width: var(--measure); color: var(--text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  /* ---------- Language ---------- */
+
+  .dialog.languages { width: min(40rem, calc(100% - 48px)); padding: var(--space-4); overflow: hidden; }
+  .languages-body { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-3); height: min(34rem, 100vh - 48px - 2 * var(--space-4)); }
+  .languages-head { display: flex; align-items: center; gap: var(--space-2); }
+  .languages-head .field { flex: 1; }
+  .language-list { overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; align-content: start; }
+  .language-list > * { flex: none; }
+  .language-list section { display: grid; gap: inherit; }
+  .language-list h3 { position: sticky; z-index: 1; inset-block-start: 0; margin: 0; padding: var(--space-3) var(--space-2) var(--space-1); background: var(--bg-elevated); color: var(--text-secondary); font-size: var(--type-sm); }
+  .row.language { grid-template-columns: 1.25rem minmax(7rem, 14rem) minmax(0, 1fr) auto; }
+  .row.language .name { font-family: var(--font-sans); font-size: var(--type-base); }
+  .row.language[aria-pressed="true"] { background: var(--accent-muted); color: var(--accent); }
+  .setting progress { display: block; width: 100%; margin-block-start: var(--space-2); }
+  .setting > .button { flex: none; }
+  .translated { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-block-end: var(--space-3); }
+  /* Each text reads in its own direction. The layout stays where the hand knows it. */
+  /* Names, code, paths and English text keep their direction inside a mirrored window. */
+  [dir="rtl"] :is(pre, .title-bar, .bar, input[data-ui="folder"]) { direction: ltr; }
+  [dir="rtl"] :is(code, kbd, samp, [lang="en"], .row.member .name) { unicode-bidi: plaintext; }
+  [dir="rtl"] .row.member .name { text-align: right; }
+  [dir="rtl"] input[role="switch"]:checked::before { translate: -1rem 0; }
+  [dir="rtl"] .icon[data-side] { scale: -1 1; }
+  [dir="rtl"] [translate="no"]:not([lang]) { unicode-bidi: plaintext; }
+
   /* ---------- Library ---------- */
 
   .library section h2 { margin: var(--space-5) 0 var(--space-2) var(--space-3); }
@@ -1088,7 +1122,7 @@
   .head-of { margin: var(--space-1) 0 var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--bg-surface); overflow: auto hidden; font-size: var(--type-sm); }
   .steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); counter-reset: step; }
   .steps li { position: relative; padding-inline-start: 2.25rem; counter-increment: step; overflow-wrap: anywhere; }
-  .steps li::before { content: counter(step); position: absolute; inset: 0 auto auto 0; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--bg-active); font-size: var(--type-sm); font-weight: 600; line-height: 1.5rem; text-align: center; }
+  .steps li::before { content: counter(step); position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--bg-active); font-size: var(--type-sm); font-weight: 600; line-height: 1.5rem; text-align: center; }
   .steps b { font-weight: 600; }
   .steps p { color: var(--text-secondary); }
   .steps .code { margin-block: var(--space-2); }

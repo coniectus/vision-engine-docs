@@ -1,7 +1,8 @@
 import { useMemo, type ReactNode } from "react";
+import { useWords } from "./language/translator";
 import { call, host, message } from "./api";
 import { MediaItem } from "./Stage";
-import { inline, pageRef, parse, type Block, type Span } from "./markdown";
+import { pageRef, parse, type Block, type Span } from "./markdown";
 import { Code, Icon, useUI } from "./ui";
 
 /** Pages of the documentation open here. Other addresses leave the app only for Roblox and are copied otherwise. */
@@ -31,6 +32,7 @@ function resolve(href: string, base?: string): string | null {
 }
 
 export function Inline({ text, base }: { text: string; base?: string }) {
+  const { spans } = useWords(text);
   const { open, route } = useUI();
   const follow = useFollow();
   const draw = (spans: Span[]): ReactNode[] =>
@@ -60,7 +62,7 @@ export function Inline({ text, base }: { text: string; base?: string }) {
         }
       }
     });
-  return <>{draw(useMemo(() => inline(text), [text]))}</>;
+  return <>{draw(spans)}</>;
 }
 
 function Blocks({ blocks, base }: { blocks: Block[]; base?: string }) {
@@ -103,5 +105,5 @@ function Blocks({ blocks, base }: { blocks: Block[]; base?: string }) {
 
 export function Prose({ text, base }: { text: string; base?: string }) {
   const page = useMemo(() => parse(text), [text]);
-  return <div className="prose"><Blocks blocks={page.blocks} base={base} /></div>;
+  return <div className="prose" translate="no"><Blocks blocks={page.blocks} base={base} /></div>;
 }

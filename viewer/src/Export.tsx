@@ -140,7 +140,7 @@ export function ExportPage() {
                     </Fold>
                   )}
                 </Capped>
-                <p className="muted small">{amount(data.entries, "entry", "entries")}{format.needs.length > 0 && `. Needs ${format.needs.join(" and ")}`}.</p>
+                <p className="muted small">{amount(data.entries, "entry", "entries")}.{format.needs.length > 0 && <> <span>{`Needs ${format.needs.join(", ")}.`}</span></>}</p>
               </section>
               <section aria-label="How to use it">
                 <h2>How to use it</h2>

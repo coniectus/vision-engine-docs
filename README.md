@@ -17,8 +17,9 @@ All of the Roblox engine docs in one small Windows app: about 980 classes, 9,300
 
 - **Finds things fast.** Type a name, or what you want to do, like "how to tween".
 - **Works offline.** The library is on your computer after the first download.
-- **Stays current.** It looks for new Roblox docs once when you open it. If an update fails, your old library stays.
+- **Stays current.** It looks for new Roblox docs when you open it, at most once an hour. If an update fails, your old library stays.
 - **Shows what changed** in each Roblox release.
+- **Speaks your language.** Menus come in more than 140 languages and follow Windows. For 57 of them it can translate the pages too, on your computer.
 - **Pictures and videos are your choice.** They load only if you turn them on.
 
 ## Download
@@ -28,8 +29,16 @@ Get the latest version from [Releases](https://github.com/coniectus/vision-engin
 - **Installer**: adds a Start menu entry.
 - **Portable**: unzip it and open it, nothing is installed.
 
+The app tells you when there is a new version. It downloads one only when you say so, and then opens the normal installer. **Settings > App version > Check for updates** looks at any time.
+
 > [!WARNING]
 > The app has no paid signature yet, so Windows can say "unknown publisher". Choose **More info**, then **Run anyway**. Checksums are listed with each release.
+
+## Languages
+
+The pages are translated by a small model from Mozilla, the one Firefox uses. Names, code and Roblox terms stay in English, and one click shows the original.
+
+The menus were translated by machine. Those marked **Rough** come from a smaller model and have more wrong words. If a word is wrong in your language, [tell me](https://github.com/coniectus/vision-engine-docs/issues/new/choose).
 
 ## Exports
 
@@ -47,7 +56,8 @@ Each export shows its files first and explains how to use them.
 ## Privacy
 
 - No account, no ads, no tracking.
-- It connects to Roblox and GitHub to fetch the public docs.
+- It connects to Roblox and GitHub to fetch the public docs, and to GitHub to look for a new version. You can turn both off.
+- A language for the pages comes from Mozilla, only when you ask for it. The translation itself runs on your computer.
 - Pictures, videos and sounds are off until you turn them on. YouTube has its own switch.
 - Your searches stay on your computer.
 

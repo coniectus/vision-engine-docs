@@ -1,0 +1,102 @@
+Language
+Find a language
+No language matches “{0}”.
+As in Windows
+Menus and pages
+Menus only
+Rough
+A small model made these texts, so some words can be wrong.
+Pages are translated on this computer. Names and code stay in English.
+{0} MB, only once. It comes from Mozilla, and then it works without internet.
+Get {0}
+Getting {0}
+Getting {0}, {1}%
+Remove {0} from this computer
+{0} was removed from this computer
+Show the original
+Show the translation
+Translating
+Translated on this computer
+This page could not be translated, so it is in English.
+Pages stay in English until you get the language.
+{0} member
+{0} members
+{0} item
+{0} items
+{0} more example
+{0} more examples
+{0} picture
+{0} pictures
+{0} animated picture
+{0} animated pictures
+{0} video
+{0} videos
+{0} sound
+{0} sounds
+{0} YouTube video
+{0} YouTube videos
+{0} entries
+Engine {0}, updated today
+Engine {0}, updated yesterday
+Engine {0}, updated {1}
+Documentation updated today
+Documentation updated yesterday
+Documentation updated {0}
+Copy title
+{0} added
+{0} changed
+{0} file exported
+{0} files exported
+Export {0} file
+Export {0} files
+{0} entry
+{0} entries
+
+{0} or {1}
+Roblox lists this {0} but has not described it yet.
+Search the documentation
+Comes from {0}
+From {0}
+Starts as {0}
+{0} bytes
+Class
+Classes
+Before you start
+Vision Engine Docs is free for noncommercial use. The license is PolyForm Noncommercial 1.0.0.
+Roblox did not make or approve this app. The documentation belongs to Roblox and its authors.
+It gets the documentation from Roblox and GitHub, and a language from Mozilla when you ask for one.
+It looks for a new version of itself on GitHub and installs one only when you say so.
+It reads the language of Windows to choose its own. What you type and read stays on this computer.
+Agree and start
+Read the license
+App version
+Version {0}
+Check for updates
+Looking for a new version
+This is the newest version.
+Version {0} is here
+Version {0} is here. This is version {1}.
+What is new in it
+Download, {0} MB
+Getting version {0}, {1}%
+Downloaded and checked. The installer opens and the app closes.
+Open the installer
+Not now
+The download is not the one that was published, so it was deleted.
+Could not look for a new version. Try again later.
+Look for a new version when the app opens
+This copy was not installed, so get the new one from the download page.
+Open the download page
+See it
+The installer could not be opened. Try again.
+Open
+Europe
+Americas
+Western Asia
+Northern Africa
+Sub-Saharan Africa
+Central Asia
+Southern Asia
+Eastern Asia
+Southeast Asia
+Oceania

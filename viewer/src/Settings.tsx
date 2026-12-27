@@ -2,6 +2,8 @@ import { desktop, host, message } from "./api";
 import { bytes, stamp } from "./logic";
 import { mediaSettings, type MediaSettings } from "./media";
 import { useEffect, useState } from "react";
+import { AppVersion } from "./AppVersion";
+import { LanguageSettings } from "./language/LanguageSettings";
 import { Button, Icon, IconButton, Segments, Switch, Waiting, useData, useUI } from "./ui";
 
 export const SCALES = [1, 1.1, 1.25, 1.5, 1.75, 2];
@@ -43,6 +45,7 @@ export function SettingsPage({ inspect, toggleInspect }: { inspect: boolean; tog
         </div>
         <Switch id="showHidden" label="Show deprecated and internal" on={s.showHidden} set={(showHidden) => save({ showHidden })} />
       </section>
+      <LanguageSettings />
       <section aria-label="Media">
         <h2>Media</h2>
         <Switch id="media-show" label="Show media from Roblox" note="Loads from Roblox's servers while you read, so it needs internet and Roblox can see your IP address." on={media.show} set={(show) => save({ media: { ...media, show } })} />
@@ -69,6 +72,7 @@ export function SettingsPage({ inspect, toggleInspect }: { inspect: boolean; tog
           </div>
         ))}
       </section>
+      <AppVersion />
       <section aria-label="Data">
         <h2>Data</h2>
         <div className="setting">

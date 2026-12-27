@@ -57,7 +57,17 @@ jobs:
       - name: Build the app and its installer
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         working-directory: viewer
-        run: npm run tauri build -- --bundles nsis
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        run: |
+          # The app only accepts an update that was signed with this key.
+          $sign = [bool]$env:TAURI_SIGNING_PRIVATE_KEY
+          if (-not $sign -and $env:GITHUB_REF -like 'refs/tags/*') { throw 'The key that signs updates is missing.' }
+          # The installed copy carries the licenses of the parts by others too.
+          $texts = [ordered]@{ '../../LICENSE' = 'LICENSE'; '../../NOTICE.md' = 'NOTICE.md'; '../../licenses' = 'licenses' }
+          @{ bundle = @{ createUpdaterArtifacts = $sign; resources = $texts } } | ConvertTo-Json -Depth 4 | Set-Content signing.json
+          npm run tauri build -- --bundles nsis --config signing.json
       - name: Build the command line tool
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         run: cargo build --release --locked -p vw-docs
@@ -75,7 +85,24 @@ jobs:
           Copy-Item target/release/vw-docs.exe, LICENSE, NOTICE.md portable
           Copy-Item licenses portable -Recurse
           Compress-Archive portable/* "release/$name-portable.zip"
-          Get-ChildItem release -File | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content release/SHA256SUMS.txt
+          $signature = "$($setup[0].FullName).sig"
+          if ($env:GITHUB_REF -like 'refs/tags/*' -and -not (Test-Path $signature)) { throw 'The installer was not signed for updates.' }
+          if (Test-Path $signature) {
+            # Installed copies read this file to learn about a new version.
+            $installer = @{
+              url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$version/$name-setup.exe"
+              signature = (Get-Content $signature -Raw).Trim()
+            }
+            [ordered]@{
+              version = $version
+              notes = (node .github/release-notes.mjs $version) -join "`n"
+              pub_date = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+              bytes = $setup[0].Length
+              platforms = @{ 'windows-x86_64' = $installer }
+            } | ConvertTo-Json -Depth 4 | Set-Content release/latest.json
+          }
+          $sums = Get-ChildItem release -File | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)`n" }
+          [IO.File]::WriteAllText("$PWD/release/SHA256SUMS.txt", -join $sums)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         with:
@@ -89,6 +116,7 @@ jobs:
     needs: app
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
       id-token: write
       attestations: write
@@ -107,5 +135,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          case "$TAG" in v0.*) early=--prerelease ;; *) early= ;; esac
-          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Version ${TAG#v}" --notes "See CHANGELOG.md for what is new." $early
+          # Not marked as a pre-release: the app looks at the latest release, and GitHub leaves pre-releases out of it.
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Version ${TAG#v}" --notes "See CHANGELOG.md for what is new."

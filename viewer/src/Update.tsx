@@ -1,4 +1,5 @@
 import { parts, type Part } from "./api";
+import { locale } from "./language/locale";
 import { brief, fraction, shortVersion, stamp } from "./logic";
 import type { Store } from "./store";
 import type { Look } from "./icons/pick";
@@ -12,7 +13,7 @@ const subjects: Record<Part, Look> = { api: "part plain", docs: "book plain", re
 export function Parts({ store: { job, status } }: { store: Store }) {
   const have: Record<Part, string> = {
     api: status?.engineVersion ? `Engine ${shortVersion(status.engineVersion)}` : "",
-    docs: status?.docsDate && !Number.isNaN(Date.parse(status.docsDate)) ? new Date(status.docsDate).toLocaleDateString(undefined, { dateStyle: "medium" }) : status?.docsCommit ? status.docsCommit.slice(0, 7) : "",
+    docs: status?.docsDate && !Number.isNaN(Date.parse(status.docsDate)) ? new Date(status.docsDate).toLocaleDateString(locale.now, { dateStyle: "medium" }) : status?.docsCommit ? status.docsCommit.slice(0, 7) : "",
     releases: status?.latestRelease ? `Release ${status.latestRelease}` : "",
   };
   return (

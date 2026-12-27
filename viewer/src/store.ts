@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { call, desktop, host, message, type Part, type Progress, type Report, type Settings, type Status } from "./api";
+import { say } from "./language/interface";
 import { brief, dailyDelay, shortVersion, shouldStart } from "./logic";
 
 export interface Toast {
@@ -24,7 +25,7 @@ const idle: Job = { busy: false, steps: {} };
 export type Store = ReturnType<typeof useStore>;
 
 /** The status, the settings and the one update that can run. Everything else reads from here. */
-export function useStore(toast: (t: Toast) => void, openNews: () => void) {
+export function useStore(toast: (t: Toast) => void, openNews: () => void, agreed: (s: Settings) => boolean) {
   const [status, setStatus] = useState<Status>();
   const [settings, setSettings] = useState<Settings>();
   const [error, setError] = useState("");
@@ -65,6 +66,11 @@ export function useStore(toast: (t: Toast) => void, openNews: () => void) {
     return next;
   };
 
+  /** The start that waited for the terms. */
+  function begin() {
+    if (status && saved.current && shouldStart(status, saved.current)) void run(false);
+  }
+
   async function load() {
     setError("");
     try {
@@ -72,7 +78,8 @@ export function useStore(toast: (t: Toast) => void, openNews: () => void) {
       saved.current = preferences;
       setSettings(preferences);
       take(state);
-      if (shouldStart(state, preferences)) void run(false);
+      // Nothing connects before the reader agreed.
+      if (agreed(preferences) && shouldStart(state, preferences)) void run(false);
     } catch (e) {
       setError(message(e));
     }
@@ -80,7 +87,7 @@ export function useStore(toast: (t: Toast) => void, openNews: () => void) {
   useEffect(() => void load(), []);
 
   function notify(text: string, target: "news" | "panel") {
-    if (desktop) host.notify(text, target).catch(() => undefined);
+    if (desktop) host.notify(say(text), target).catch(() => undefined);
   }
 
   function failed(text: string, manual: boolean) {
@@ -157,7 +164,7 @@ export function useStore(toast: (t: Toast) => void, openNews: () => void) {
   useEffect(() => {
     if (!desktop || !status) return;
     const text = job.busy ? line : [status.engineVersion && `Engine ${shortVersion(status.engineVersion)}`, line && line[0].toLowerCase() + line.slice(1)].filter(Boolean).join(", ");
-    const timer = setTimeout(() => host.report(text || brief(status), job.busy).catch(() => undefined), 150);
+    const timer = setTimeout(() => host.report(say(text) || brief(status), job.busy).catch(() => undefined), 150);
     return () => clearTimeout(timer);
   }, [job.busy, line, status]);
 
@@ -167,7 +174,7 @@ export function useStore(toast: (t: Toast) => void, openNews: () => void) {
     return () => clearTimeout(timer);
   }, [hidden, settings?.dailyInTray, status, job.busy]);
 
-  return { settings, status, save, error, load, revision, undo, run, stop, job, line, setHidden };
+  return { settings, status, save, begin, error, load, revision, undo, run, stop, job, line, setHidden };
 }
 
 function resultText(report: Report, status: Status): string {

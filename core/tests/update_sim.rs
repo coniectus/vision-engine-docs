@@ -641,7 +641,9 @@ fn simulate(seed: u64, tally: &Tally) -> Result<(), String> {
     if call("entry", json!({"kind":"class","name":"Sound"}))?["samples"] != json!([]) {
         return Err("an example without code is shown".into());
     }
-    if cfg!(feature = "package") && vw_docs_core::published(&vw_docs_core::Store::open(&path).unwrap()).is_none() {
+    if cfg!(feature = "package")
+        && vw_docs_core::published(&vw_docs_core::Store::open(&path).unwrap()).is_none()
+    {
         return Err("the package is missing".into());
     }
 
