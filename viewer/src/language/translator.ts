@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { call, message } from "../api";
 import { inline, type Span } from "../markdown";
-import { fromMarkup, inFieldWords, toMarkup } from "./wording";
+import { fromLoose, fromMarkup, inFieldWords, toLoose, toMarkup } from "./wording";
 
 export interface Pack {
   code: string;
@@ -151,15 +151,21 @@ async function translate(list: Span[][], plain = UNSPACED.test(state.code), deep
   const answers = await run(todo.map((i) => wordings[i].markup), !plain);
   const out = [...list];
   const again: number[] = [];
+  const lost: number[] = [];
   todo.forEach((i, n) => {
     const spans = fromMarkup(answers[n], wordings[i], plain);
     if (spans) out[i] = spans;
-    else if (!plain) again.push(i);
+    else (plain ? lost : again).push(i);
   });
   if (again.length) (await translate(again.map((i) => list[i]), true, deep)).forEach((spans, n) => (out[again[n]] = spans));
+  if (lost.length) {
+    const loose = lost.map((i) => toLoose(list[i]));
+    const answers = await run(loose.map((w) => w.markup), false);
+    lost.forEach((i, n) => (out[i] = fromLoose(answers[n], loose[n]) ?? out[i]));
+  }
   // The words inside a link or an emphasis were only a name in the sentence around them.
   if (plain && deep < 3) {
-    const inner = todo.flatMap((i) => (out[i] === list[i] ? [] : out[i].flatMap((s, k) => ("spans" in s ? [{ i, k, s }] : []))));
+    const inner = todo.flatMap((i) => (out[i] === list[i] || lost.includes(i) ? [] : out[i].flatMap((s, k) => ("spans" in s ? [{ i, k, s }] : []))));
     if (inner.length) {
       const done = await translate(inner.map(({ s }) => s.spans), true, deep + 1);
       inner.forEach(({ i, k, s }, n) => (out[i][k] = { ...s, spans: done[n] }));
@@ -180,7 +186,7 @@ const open = () =>
     request.onerror = request.onblocked = () => done(null);
   }));
 /** A newer model or a newer way to split a text begins anew. */
-const keyOf = (code: string, text: string) => `${code}|${versions.get(code) ?? ""}|2|${text}`;
+const keyOf = (code: string, text: string) => `${code}|${versions.get(code) ?? ""}|3|${text}`;
 const versions = new Map<string, string>();
 async function remembered(keys: string[]): Promise<(Span[] | undefined)[]> {
   const db = await open();
@@ -228,9 +234,11 @@ async function work() {
         batch.forEach(([key], i) => known.set(key, done[i]));
         void keep(batch.map(([key], i) => [key, done[i]]));
       }
-      for (const [key, { readers }] of [...found, ...batch]) {
+      for (const [key] of [...found, ...batch]) {
+        // The view can have been drawn anew meanwhile, so whoever waits now is told.
+        const waiting = wanted.get(key);
         wanted.delete(key);
-        for (const tell of readers) tell();
+        for (const tell of waiting?.readers ?? []) tell();
       }
     } catch (e) {
       if (mine !== turn) continue;
@@ -250,8 +258,10 @@ export function useWords(text: string): { spans: Span[]; pending: boolean; trans
   const key = keyOf(code, text);
   const done = on ? known.get(key) : undefined;
   useEffect(() => {
-    if (!on || known.has(key)) return;
+    if (!on) return;
     const tell = () => renew((n) => n + 1);
+    // It can have arrived between drawing and here.
+    if (known.has(key)) return done ? undefined : tell();
     const entry = wanted.get(key) ?? { text, readers: new Set() };
     entry.readers.add(tell);
     wanted.set(key, entry);

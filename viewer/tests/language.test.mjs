@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { buildLookup, isolated } from "../src/language/dictionary.ts";
 import { byRegion, isRough, matches, named, pickLanguage } from "../src/language/languages.ts";
-import { fromMarkup, inFieldWords, toMarkup } from "../src/language/wording.ts";
+import { fromLoose, fromMarkup, inFieldWords, toLoose, toMarkup } from "../src/language/wording.ts";
 import { inline } from "../src/markdown.ts";
 
 const folder = new URL("../src/language/strings/", import.meta.url);
@@ -25,6 +25,13 @@ test("an answer that lost a name, or has it twice, is refused", () => {
   assert.equal(fromMarkup("Usa aquí.", w), null);
   assert.equal(fromMarkup("Usa X1 X1 aquí.", w), null);
   assert.ok(fromMarkup("Aquí usa X1.", w));
+});
+test("without marks a link finds its words again, and a lost name still refuses the answer", () => {
+  const w = toLoose(inline("Gives `Class.Model|models` a body, see `Class.TweenService` or **the guide**."));
+  assert.equal(w.markup, "Gives models a body, see TweenService or the guide.");
+  const back = fromLoose("Gibt Modellen einen Körper, siehe TweenService oder die Anleitung.", w);
+  assert.deepEqual(back.map((s) => s.t), ["text", "ref", "text"]);
+  assert.equal(fromLoose("Gibt Modellen einen Körper, siehe den Dienst.", w), null);
 });
 test("a text without words is not sent", () => assert.equal(toMarkup(inline("`Part.Size`")).markup, ""));
 test("a search for a piece finds a part", () => assert.equal(inFieldWords("how to move a piece"), "how to move a part"));

@@ -107,5 +107,39 @@ function tidy(spans: Span[]): Span[] {
   return out.map((s) => (s.t === "text" ? { ...s, text: s.text.replace(/ {2,}/g, " ") } : s));
 }
 
+/** The last try, with every name written out, for a sentence in which a model loses the marks. */
+export function toLoose(spans: Span[]): Wording {
+  const kept: Span[] = [];
+  const write = (list: Span[]): string =>
+    list.map((s) => {
+      if (s.t === "strong" || s.t === "em") return write(s.spans);
+      if (s.t === "text") {
+        for (const [name, term] of s.text.matchAll(TERM)) if (!term && NAME.test(name)) kept.push({ t: "text", text: name });
+        return s.text;
+      }
+      kept.push(s);
+      return wordsOf(s);
+    }).join("");
+  return { markup: write(spans), kept };
+}
+const wordsOf = (s: Span): string => ("spans" in s ? s.spans.map(wordsOf).join("") : s.t === "ref" ? s.label : s.t === "media" ? "" : s.text);
+/** A link comes back where its words stand and is left out when they were translated. A lost name or code refuses the answer. */
+export function fromLoose(answer: string, { kept }: Wording): Span[] | null {
+  let out: Span[] = [{ t: "text", text: answer }];
+  for (const span of kept) {
+    const words = wordsOf(span);
+    const at = words ? out.findIndex((s) => s.t === "text" && s.text.includes(words)) : -1;
+    if (at < 0) {
+      if (span.t === "text" || span.t === "code" || span.t === "media" || NAME.test(words)) return null;
+      continue;
+    }
+    const { text } = out[at] as { text: string };
+    const from = text.indexOf(words);
+    const parts: Span[] = [{ t: "text", text: text.slice(0, from) }, span, { t: "text", text: text.slice(from + words.length) }];
+    out = [...out.slice(0, at), ...parts.filter((s) => s.t !== "text" || s.text), ...out.slice(at + 1)];
+  }
+  return tidy(out);
+}
+
 /** What this field calls a thing that a general model names otherwise. */
 export const inFieldWords = (english: string) => english.replace(/\b([Pp])iece(s?)\b/g, (_, p: string, s: string) => `${p}art${s}`);

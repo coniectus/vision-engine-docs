@@ -1,23 +1,77 @@
-<img src="docs/images/logo.svg" width="72" alt="" align="left">
+<div align="center">
+
+<img src="docs/images/logo.svg" width="88" alt="">
 
 # Vision Engine Docs
 
-The Roblox engine reference, on your desktop.
+**The Roblox engine reference, on your desktop.**
 
-[Download](https://github.com/coniectus/vision-engine-docs/releases) · [Exports](#exports) · [Privacy](#privacy) · [License](#license)
+[Download](https://github.com/coniectus/vision-engine-docs/releases/latest) · [Watch it with sound](https://coniectus.github.io/vision-engine-docs/) · [Languages](#languages) · [Exports](#exports) · [Privacy](#privacy)
 
-![A class page with a code example and its members](docs/images/entry.png)
+<a href="https://coniectus.github.io/vision-engine-docs/"><img src="docs/images/showcase.webp" width="860" alt="A tour of the app: a search for how to tween, a code example, the easing curves, the same page in Chinese, and an export"></a>
 
-## What it does
+</div>
 
-All of the Roblox engine docs in one small Windows app: about 980 classes, 9,300 members, 680 enums and 1,000 guides.
+All of the Roblox engine docs in one small Windows app: about 980 classes, 9,300 members, 680 enums and 1,000 guides. It works offline, and it is free for any noncommercial use.
 
-- **Finds things fast.** Type a name, or what you want to do, like "how to tween".
-- **Works offline.** The library is on your computer after the first download.
-- **Stays current.** It looks for new Roblox docs when you open it, at most once an hour. If an update fails, your old library stays.
-- **Shows what changed** in each Roblox release.
-- **Speaks your language.** Menus come in more than 140 languages and follow Windows. For 57 of them it can translate the pages too, on your computer.
-- **Pictures and videos are your choice.** They load only if you turn them on.
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### Finds things fast
+Type a name, or what you want to do, like "how to tween".
+
+<img src="docs/images/search.webp" alt="Search results for how to tween">
+
+</td>
+<td width="50%" valign="top">
+
+### Shows how things connect
+See the family of a class, and everything that uses it.
+
+<img src="docs/images/map.webp" alt="The family tree of BasePart and the classes that use it">
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### Speaks your language
+Menus in more than 140 languages. Pages in 57, translated on your computer.
+
+<img src="docs/images/japanese.webp" alt="The page of Humanoid in Japanese">
+
+</td>
+<td valign="top">
+
+### Knows what changed
+Every Roblox release, with what is live and what is still pending.
+
+<img src="docs/images/news.webp" alt="The changes in release 751">
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### Works with your editor
+Luau definitions, TypeScript, JSON or Markdown, with the steps to use them.
+
+<img src="docs/images/export.webp" alt="The export page with its formats">
+
+</td>
+<td valign="top">
+
+### Dark or light
+Follows your taste, and text can be made larger.
+
+<img src="docs/images/light.webp" alt="The page of TweenService in the light theme">
+
+</td>
+</tr>
+</table>
+
+It looks for new Roblox docs when you open it, at most once an hour. If an update fails, your old library stays. Pictures and videos load only if you turn them on.
 
 ## Download
 
@@ -32,6 +86,8 @@ The app tells you when there is a new version. It downloads one only when you sa
 > The app has no paid signature yet, so Windows can say "unknown publisher". Choose **More info**, then **Run anyway**. Checksums are listed with each release.
 
 ## Languages
+
+The app starts in the language of Windows, and you can pick another one in the settings.
 
 The pages are translated by a small model from Mozilla, the one Firefox uses. Names, code and Roblox terms stay in English, and one click shows the original.
 
