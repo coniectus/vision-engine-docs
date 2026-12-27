@@ -6,6 +6,11 @@
 
 **The Roblox engine reference, on your desktop.**
 
+[![Version](https://img.shields.io/github/v/release/coniectus/vision-engine-docs?label=version&color=1f6fb2)](https://github.com/coniectus/vision-engine-docs/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/coniectus/vision-engine-docs/total?label=downloads&color=1f6fb2)](https://github.com/coniectus/vision-engine-docs/releases)
+[![Runs on Windows 10 and 11](https://img.shields.io/badge/runs%20on-Windows%2010%20and%2011-1f6fb2)](https://github.com/coniectus/vision-engine-docs/releases/latest)
+[![License: noncommercial](https://img.shields.io/badge/license-noncommercial-1f6fb2)](LICENSE)
+
 [Download](https://github.com/coniectus/vision-engine-docs/releases/latest) · [Watch it with sound](https://coniectus.github.io/vision-engine-docs/) · [Languages](#languages) · [Exports](#exports) · [Privacy](#privacy)
 
 <a href="https://coniectus.github.io/vision-engine-docs/"><img src="docs/images/showcase.webp" width="860" alt="A tour of the app: a search for how to tween, a code example, the easing curves, the same page in Chinese, and an export"></a>
