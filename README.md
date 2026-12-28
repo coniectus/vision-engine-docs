@@ -93,8 +93,21 @@ All of them are for 64-bit Intel and AMD computers. On Linux, the app was tested
 
 The app tells you when there is a new version, and downloads one only when you say so. The `.deb` does not look by itself, so get the new file from the same page. **Settings > App version > Check for updates** looks at any time.
 
-> [!WARNING]
-> The app has no paid signature yet, so Windows can say "unknown publisher". Choose **More info**, then **Run anyway**. Checksums are listed with each release.
+### Is this safe?
+
+Windows can say "unknown publisher" when you open it. That means the app has no paid signature yet, not that something was found. Choose **More info**, then **Run anyway**.
+
+You do not have to take my word for the rest:
+
+- **The code is public.** Everything in the app is in this repository, and you can [build it yourself](#build-from-source).
+- **GitHub builds the downloads**, not my computer. Each file has a proof of which code it was made from. With the [GitHub command line](https://cli.github.com) you can check a file yourself:
+  ```
+  gh attestation verify VisionEngineDocs-0.9.3-setup.exe --repo coniectus/vision-engine-docs
+  ```
+- **Checksums** are in `SHA256SUMS.txt` of each release.
+- **It needs no administrator rights on Windows.** It installs only for you, and the portable one installs nothing.
+- **It never touches Roblox.** It does not need your Roblox account, and it does not read or change the game or Studio.
+- **Updates are signed.** The app refuses one that was not made by this project.
 
 ## Languages
 
