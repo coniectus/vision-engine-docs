@@ -1,34 +1,55 @@
 WEBVTT
 
-00:00:03.850 --> 00:00:05.530
-Disons que tu veux une porte qui s’ouvre en glissant.
+00:00:03.850 --> 00:00:05.450
+Disons que tu veux une porte qui s’ouvre.
 
-00:00:05.530 --> 00:00:07.440
+00:00:05.450 --> 00:00:07.010
 Alors demande, tout simplement.
 
-00:00:08.150 --> 00:00:10.420
-Voilà. Ce que ça fait, ce qu’il faut,
+00:00:09.300 --> 00:00:10.900
+Voilà. Ce que ça fait,
 
-00:00:10.420 --> 00:00:12.160
+00:00:10.900 --> 00:00:12.510
 et du code à copier.
 
-00:00:12.750 --> 00:00:14.100
-Mais quel style d’easing ?
+00:00:14.700 --> 00:00:16.430
+Tu veux voir comment tout s’assemble ?
 
-00:00:14.100 --> 00:00:15.980
-Ils sont tous là.
+00:00:16.430 --> 00:00:17.800
+Voici la carte.
 
-00:00:19.580 --> 00:00:20.990
+00:00:20.780 --> 00:00:22.760
+L’API web est là aussi,
+
+00:00:22.760 --> 00:00:24.600
+avec des exemples à copier.
+
+00:00:26.470 --> 00:00:28.030
+Un script que tu ne comprends pas ?
+
+00:00:28.030 --> 00:00:29.190
+Colle-le.
+
+00:00:30.160 --> 00:00:32.250
+L’app te dit ce que fait chaque ligne.
+
+00:00:33.150 --> 00:00:34.370
+Et voilà ton erreur.
+
+00:00:34.370 --> 00:00:36.720
+Ligne 8, il manque une lettre.
+
+00:00:38.230 --> 00:00:39.640
 Pas ta langue ?
 
-00:00:26.920 --> 00:00:30.870
+00:00:44.270 --> 00:00:48.220
 Maintenant, c’est en chinois. Les noms et le code ne changent pas.
 
-00:00:32.250 --> 00:00:35.680
+00:00:49.600 --> 00:00:53.030
 Et si ton éditeur doit savoir tout ça aussi, exporte une seule fois.
 
-00:00:35.760 --> 00:00:37.820
+00:00:53.110 --> 00:00:55.420
 Sans compte. Sans internet.
 
-00:00:37.820 --> 00:00:41.010
+00:00:55.420 --> 00:00:58.360
 Tout le moteur Roblox, sur ton ordinateur.
