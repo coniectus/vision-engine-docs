@@ -13,7 +13,7 @@
 
 [Download](https://github.com/coniectus/vision-engine-docs/releases/latest) · [Watch it with sound](https://coniectus.github.io/vision-engine-docs/) · [Languages](#languages) · [Exports](#exports) · [Privacy](#privacy)
 
-<a href="https://coniectus.github.io/vision-engine-docs/"><img src="docs/images/showcase.webp" width="860" alt="A tour of the app: a search for how to tween, a code example, the easing curves, the same page in Chinese, and an export"></a>
+<a href="https://coniectus.github.io/vision-engine-docs/"><img src="docs/images/showcase.webp" width="860" alt="A tour of the app: a question about opening a door, a code example, the map of all classes, a web address with an example, a script explained line by line with a typo found, a page in Chinese, and an export"></a>
 
 </div>
 
