@@ -117,3 +117,29 @@ attachment = class Attachment
 light ~ class PointLight, class SpotLight
 label = class TextLabel
 remote eve = class RemoteEvent
+how to move a part smoothly ~ class TweenService, member TweenService.Create
+how do i make a part move smoothly ~ class TweenService, member TweenService.Create
+smoothly move a part ~ class TweenService, member TweenService.Create
+move part smoothly ~ class TweenService, member TweenService.Create
+move a part slowly to a position ~ class TweenService, member TweenService.Create
+how to make a part glide ~ class TweenService, member TweenService.Create
+how do i make something move from a to b over time ~ class TweenService, member TweenService.Create
+make a door slide open ~ class TweenService, member TweenService.Create
+moving platform ~ class TweenService, member TweenService.Create
+fade out a gui ~ class TweenService, member TweenService.Create
+animate gui ~ class TweenService, member TweenService.Create
+tween gui position ~ class TweenService, member TweenService.Create
+how to tween = class TweenService
+how do i tween a part ~3 class TweenService
+tween ~3 class TweenService
+tween part ~3 class TweenService
+make a brick move ~3 class TweenService
+make player faster ~3 member Humanoid.WalkSpeed
+how do i make the player run faster ~3 member Humanoid.WalkSpeed
+hide gui ~3 member GuiObject.Visible
+how to hide a button ~3 member GuiObject.Visible
+stop player from moving ~3 member Humanoid.WalkSpeed
+kill brick ~3 member BasePart.Touched
+click a part ~3 class ClickDetector
+teleport player ~3 member PVInstance.PivotTo
+stop a part from falling down ~3 member BasePart.Anchored

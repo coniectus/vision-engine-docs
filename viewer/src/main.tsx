@@ -9,6 +9,7 @@ import { desktop, host, linux, message, type Ref } from "./api";
 import { classifyNativeShortcut, editableTargetOf, inputMenuItems, type MenuEntry } from "./BrowserGuards";
 import { DevInspect } from "./DevInspect";
 import { EntryPage } from "./Entry";
+import { ExplainPage } from "./Explain";
 import { ExportPage } from "./Export";
 import { Find, Layer, Toasts, type Menu, type Shown } from "./Layers";
 import { interfaceCodes, say, showInterface, shownLocale } from "./language/interface";
@@ -16,9 +17,11 @@ import { pickLanguage } from "./language/languages";
 import { locale } from "./language/locale";
 import { chooseLanguage } from "./language/translator";
 import { LibraryPage } from "./Library";
-import { idOf, remember, symbolOf, title } from "./logic";
+import { asRef, idOf, remember, symbolOf, title } from "./logic";
 import type { Media } from "./media";
+import type { Picture } from "./reading";
 import { LargePicture, picturesOf, Player, StageProvider, useStage } from "./Stage";
+import { hold, takeShot } from "./screen";
 import { Ring } from "./Ring";
 import { NewsPage } from "./News";
 import { SearchPage, useOptions, type Command, type Option } from "./Search";
@@ -31,11 +34,11 @@ import { Icon, IconButton, Problem, Looks, Tips, UI, useLooks, useUI, type Conte
 import { Guard } from "./Broken";
 import { families } from "./icons/classIcons";
 
-const PLACES: Record<Place, string> = { search: "Search", library: "Library", news: "What's new", export: "Export", settings: "Settings" };
+const PLACES: Record<Place, string> = { search: "Search", library: "Library", explain: "Explain", news: "What's new", export: "Export", settings: "Settings" };
 const places = Object.keys(PLACES) as Place[];
 
 /** What the tray and notifications say for the app. */
-const OUTSIDE = ["Open", "Search", "Update now", "What's new", "Quit", "Still running in the tray. You can change that in Settings."];
+const OUTSIDE = ["Open", "Search", "Update now", "What's new", "Quit", "Still running in the tray. You can change that in Settings.", "Enter opens it. Esc goes back.", "Nothing found. Try another word.", "Type a name or a question. Esc goes back.", "Draw a box around the text. Press Esc to stop."];
 
 interface Visit {
   route: Route;
@@ -246,8 +249,7 @@ function Shell({ main, visitKey, visit, travel, canBack, canForward, onFocusMove
     ...places.slice(1).map((p) => ({ id: p, label: PLACES[p], icon: p, act: () => visit(p) })),
     job.busy ? { id: "stop", label: "Stop the update", icon: "stop", act: () => void store.stop() } : { id: "update", label: "Update now", icon: "update", act: () => { setPanel(true); void store.run(true); } },
     ...(desktop ? [{ id: "app-update", label: manual ? "App version" : "Check for updates", icon: "update" as const, act: () => {
-      if (linux) go({ page: "settings", open: ["app"] });
-      else visit("settings");
+      go({ page: "settings", open: ["app"] });
       void lookForVersion();
     } }] : []),
     { id: "find", label: "Find on this page", icon: "search", keys: "Ctrl+F", act: () => setFinding(true) },
@@ -317,7 +319,7 @@ function Shell({ main, visitKey, visit, travel, canBack, canForward, onFocusMove
   useEffect(() => {
     if (!pending.current || list.read.loading) return;
     pending.current = false;
-    if (list.searching && list.options[0]?.hit) choose(list.options[0]);
+    if (list.searching && (list.options[0]?.hit || list.options[0]?.web)) choose(list.options[0]);
   });
   useEffect(() => void (pending.current = false), [query]);
 
@@ -332,14 +334,25 @@ function Shell({ main, visitKey, visit, travel, canBack, canForward, onFocusMove
     store.setHidden(false);
     if (name === "panel") setPanel(true);
     else if (name === "search") focusSearch();
-    else if ((name === "news" || name === "settings") && route.page !== name) go({ page: name });
+    else if (name === "news" && route.page !== name) go({ page: name });
+    else if (name === "app" || name === "tray") go({ page: "settings", open: [name] });
   };
   const latest = useRef(act);
   latest.current = act;
+  const chosen = useRef(open);
+  chosen.current = open;
+  const shown = useRef<(shot?: Picture) => void>(undefined!);
+  shown.current = (shot) => {
+    if (!shot) return toast({ text: "The screen could not be read. Try again.", tone: "bad" });
+    hold(shot);
+    if (route.page !== "explain") go({ page: "explain" });
+  };
   useEffect(() => {
     if (!desktop) return;
     const listening = host.events((name) => latest.current(name));
-    return () => void listening.then((off) => off());
+    const opening = host.opened((hit) => chosen.current(asRef(hit)));
+    const reading = host.screen.taken(() => void takeShot().catch(() => undefined).then((shot) => shown.current(shot)));
+    return () => void [listening, opening, reading].forEach((it) => void it.then((off) => off()));
   }, []);
 
   useEffect(() => {
@@ -443,7 +456,7 @@ function Shell({ main, visitKey, visit, travel, canBack, canForward, onFocusMove
       <nav className="places" aria-label="Places">
         {places.map((p) => (
           <button type="button" key={p} className="place" data-ui={`nav-${p}`} data-tip={PLACES[p]} aria-label={PLACES[p]} aria-current={route.page === p ? "page" : undefined} onClick={() => visit(p)}>
-            <Icon name={p} />
+            <Icon name={p} filled={route.page === p} />
             <span>{PLACES[p]}</span>
           </button>
         ))}
@@ -459,7 +472,7 @@ function Shell({ main, visitKey, visit, travel, canBack, canForward, onFocusMove
           <IconButton id="forward" icon="forward" label="Forward" keys="Alt+Right" disabled={!canForward} act={() => travel("future")} />
           <div className="field search-field">
             <Icon name="search" />
-            <input ref={field} data-ui="search" role="combobox" aria-expanded={expanded} aria-controls="options" aria-activedescendant={expanded && at >= 0 ? `option-${at}` : undefined} aria-autocomplete="list" aria-label="Search" placeholder="Part.Anchored, how to tween" spellCheck={false} autoComplete="off" disabled={first} value={query} onChange={(e) => type(e.target.value)} onKeyDown={fieldKeys} />
+            <input ref={field} data-ui="search" role="combobox" aria-expanded={expanded} aria-controls="options" aria-activedescendant={expanded && at >= 0 ? `option-${at}` : undefined} aria-autocomplete="list" aria-label="Search" placeholder="Part.Anchored, how to make a door" spellCheck={false} autoComplete="off" disabled={first} value={query} onChange={(e) => type(e.target.value)} onKeyDown={fieldKeys} />
             {query ? <IconButton id="clear-search" icon="close" label="Clear" keys="Esc" act={() => { type(""); focusSearch(); }} /> : <kbd>Ctrl K</kbd>}
           </div>
           <IconButton id="commands" icon="command" label="Commands" keys=">" disabled={first} on={list.commanding} act={() => { setQuery(list.commanding ? "" : ">"); patch({ at: 0 }); field.current?.focus(); }} />
@@ -471,6 +484,7 @@ function Shell({ main, visitKey, visit, travel, canBack, canForward, onFocusMove
               : route.page === "search" ? results
               : route.page === "entry" ? <EntryPage key={idOf({ ...ref!, member: undefined })} />
               : route.page === "library" ? <LibraryPage />
+              : route.page === "explain" ? <ExplainPage />
               : route.page === "news" ? <NewsPage />
               : route.page === "export" ? <ExportPage />
               : <SettingsPage inspect={inspect} toggleInspect={() => setInspect(!inspect)} />}</Guard>

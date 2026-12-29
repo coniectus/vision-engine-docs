@@ -22,6 +22,16 @@ export function remember(list: Ref[], r: Ref, limit = 12): Ref[] {
   return [r, ...list.filter((item) => idOf(item) !== idOf(r))].slice(0, limit);
 }
 
+/** Pressed keys as `Ctrl+Shift+F8`. Null while only Ctrl, Alt or Shift are held, empty for keys that other programs need. */
+export function keysFrom(e: Pick<KeyboardEvent, "ctrlKey" | "altKey" | "shiftKey" | "metaKey" | "code" | "key">): string | null {
+  if (["Control", "Alt", "AltGraph", "Shift", "Meta"].includes(e.key)) return null;
+  const key = /^(?:Key([A-Z])|Digit(\d)|(F(?:1\d|2[0-4]|[1-9])))$/.exec(e.code);
+  if (!key || e.metaKey) return "";
+  const held = [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift"].filter(Boolean).join("+");
+  const fine = key[3] ? held && key[3] !== "F12" && !(key[3] === "F4" && e.altKey) : held === "Ctrl+Shift" || held === "Alt+Shift";
+  return fine ? `${held}+${key[1] ?? key[2] ?? key[3]}` : "";
+}
+
 /* ---------- Members ---------- */
 
 export interface Lock {
@@ -274,6 +284,17 @@ export function lex(source: string): Token[] {
     if (text.trim()) before = text;
   }
   return tokens;
+}
+
+/** The colors of each line. A text or a comment over several lines keeps its color on all of them. */
+export function lexLines(source: string): Token[][] {
+  const lines: Token[][] = [[]];
+  for (const { text, role } of lex(source))
+    text.split("\n").forEach((part, i) => {
+      if (i) lines.push([]);
+      if (part) lines.at(-1)!.push({ text: part, role });
+    });
+  return lines;
 }
 
 /** Newest first, a hundred numbers to a group. */

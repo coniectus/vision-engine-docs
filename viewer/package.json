@@ -1,7 +1,7 @@
 {
   "name": "vw-docs-viewer",
   "private": true,
-  "version": "0.9.3",
+  "version": "0.10.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,7 +16,8 @@
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@tauri-apps/api": "~2.13",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tesseract-wasm": "0.11.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",

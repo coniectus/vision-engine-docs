@@ -85,6 +85,8 @@ pub struct CreatorDocsProvenance {
 pub struct CreatorDocsDump {
     pub entities: Vec<DocEntity>,
     pub parse_errors: Vec<String>,
+    /// Empty when the archive had none that could be read.
+    pub web: Vec<crate::web::Action>,
 }
 impl CreatorDocsDump {
     pub fn compute_counts(&self) -> CreatorDocsCounts {
@@ -489,6 +491,13 @@ pub fn parse_archive(
         let Some(path) = relative.strip_prefix("content/en-us/") else {
             continue;
         };
+        if path == crate::web::FILE && file.size() <= 64 * 1024 * 1024 {
+            let mut body = String::new();
+            file.read_to_string(&mut body)?;
+            // The rest of the documentation does not wait for this file.
+            docs.web = crate::web::read(&body).unwrap_or_default();
+            continue;
+        }
         let yaml = path.ends_with(".yaml") || path.ends_with(".yml");
         let reference = path.starts_with("reference/engine/") && yaml;
         let snippet = path.contains("code-samples/") || path.contains("code_samples/");

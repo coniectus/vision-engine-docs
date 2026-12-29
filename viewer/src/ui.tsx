@@ -1,12 +1,13 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
-import { call, message, type Calls, type Kind, type Ref, type Settings, type Status } from "./api";
+import { call, message, type Calls, type Kind, type Ref, type Settings, type Side, type Status } from "./api";
+import { glyphs, solid, type Drawing } from "./icons/phosphor";
 import { lookOf, shapeOf, type AnyKind, type Look } from "./icons/pick";
 import { Words } from "./language/Words";
 import { lex } from "./logic";
 import { handOver } from "./motion";
 import type { Store, Toast } from "./store";
 
-export type Place = "search" | "library" | "news" | "export" | "settings";
+export type Place = "search" | "library" | "explain" | "news" | "export" | "settings";
 export interface Route {
   page: Place | "entry";
   ref?: Ref;
@@ -14,6 +15,14 @@ export interface Route {
   at?: number;
   kind?: Kind;
   filter?: string;
+  /** The web API in the library: empty for its list, else the address that is shown. */
+  web?: string;
+  /** The examples in the library, and how many of them are shown. */
+  examples?: number;
+  /** The map in the library: empty for the whole, else the class that is chosen on it. */
+  chart?: string;
+  who?: "game" | "key" | "open" | "login" | "all";
+  code?: string;
   release?: number;
   map?: boolean;
   /** Names of what is open on the page, so that going back finds it as it was. */
@@ -21,8 +30,14 @@ export interface Route {
   format?: string;
   /** The entries chosen for an export. */
   roots?: Ref[];
+  /** The chosen parts of the small app. */
+  blocks?: string[];
   choosing?: boolean;
   alone?: boolean;
+  /** The script in the field, and the one that is explained. They are never saved. */
+  draft?: string;
+  script?: string;
+  side?: Side;
 }
 
 export interface Context {
@@ -116,69 +131,27 @@ export function Problem({ text, retry }: { text: string; retry: () => void }) {
 
 /* ---------- Icons ---------- */
 
-const paths = {
-  search: "M20 20l-4.6-4.6M17 10.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0",
-  library: "M5 4v16M10 4v16M15 5l4.5 14.5M3.5 20h18",
-  news: "M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9zM19 16v5M16.5 18.5h5",
-  export: "M12 15V3.5M7.5 8L12 3.5 16.5 8M4.5 13v7h15v-7",
-  settings: "M4 7h8M16 7h4M4 17h4M12 17h8M16 7a2 2 0 1 1-4 0a2 2 0 1 1 4 0M12 17a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
-  update: "M20 11a8 8 0 0 0-14.5-3.5L4 9.5M4 4.5v5h5M4 13a8 8 0 0 0 14.5 3.5L20 14.5M20 19.5v-5h-5",
-  back: "M19 12H5M11 6l-6 6 6 6",
-  forward: "M5 12h14M13 6l6 6-6 6",
-  close: "M6 6l12 12M18 6L6 18",
-  minimize: "M6 12h12",
-  maximize: "M6 6h12v12H6z",
-  chevron: "M9.5 6l6 6-6 6",
-  down: "M6 9.5l6 6 6-6",
-  up: "M6 14.5l6-6 6 6",
-  command: "M5 7l5 5-5 5M12.5 17H19",
-  pin: "M9 4h6M10 4v6l-3 4h10l-3-4V4M12 14v6",
-  pinned: "M9 4h6M10 4v6l-3 4h10l-3-4V4M12 14v6",
-  copy: "M9 9h11v11H9zM15 5.5V4H4v11h1.5",
-  code: "M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5",
-  link: "M11 5H5v14h14v-6M14 4h6v6M20 4l-9 9",
-  check: "M5 12.5l4.5 4.5L19 7.5",
-  alert: "M12 4L2.8 19.5h18.4zM12 10v4.5M12 17v.1",
-  stop: "M8 8h8v8H8z",
-  folder: "M3.5 6h6l2 2.5h9V19h-17z",
-  plus: "M12 5v14M5 12h14",
-  minus: "M5 12h14",
-  undo: "M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-4",
-  picture: "M4 5h16v14H4zM4 16l4.5-4.5 4 4 3-3L20 17M15.5 9v.1",
-  video: "M4 6h16v12H4zM10.5 9.5v5l4-2.5z",
-  sound: "M4 10v4h3.5L12 18V6L7.5 10zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10",
-  play: "M8 5.5v13l10.5-6.5z",
-  dock: "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7",
-  small: "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM12.5 15.5h5v-2.5h-5z",
-  full: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
-  corner: "M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3",
-  loop: "M4 12V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 12v3a3 3 0 0 1-3 3H5M8 21l-3-3 3-3",
-  zoom: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4M8 11h6M11 8v6",
-  previous: "M15 5l-7 7 7 7",
-  next: "M9 5l7 7-7 7",
-  lock: "M6.5 11h11v9h-11zM9 11V8a3 3 0 0 1 6 0v3",
-} as const;
-export type Glyph = keyof typeof paths;
+export type Glyph = keyof typeof glyphs;
 
 /** Drawings that point along the line, so a mirrored window turns them. */
 const SIDED = new Set<Glyph>(["back", "forward", "chevron"]);
 
-export function Icon({ name, className }: { name: Glyph; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className ? `icon ${className}` : "icon"} data-side={SIDED.has(name) || undefined} fill={name === "pinned" ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d={paths[name]} />
-    </svg>
-  );
+/** A sign of the interface. Filled it says that something is chosen. */
+export function Icon({ name, className, filled }: { name: Glyph; className?: string; filled?: boolean }) {
+  return <Picture drawing={(filled && solid[name]) || glyphs[name]} className={className ? `icon ${className}` : "icon"} side={SIDED.has(name)} />;
 }
 
-/** One drawing of the set that tells kinds of things apart. It always stands beside its word. */
+/** One picture of the set that tells kinds of things apart. It always stands beside its word. */
 export function LookIcon({ look }: { look: Look }) {
-  const [line, solid] = shapeOf(look);
   const [shape, hue] = look.split(" ");
+  return <Picture drawing={shapeOf(look)} className={`picture hue-${hue}`} name={shape} />;
+}
+
+function Picture({ drawing: [outline, area], className, side, name }: { drawing: Drawing; className: string; side?: boolean; name?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={`picture hue-${hue}`} data-picture={shape}>
-      {line && <path d={line} />}
-      {solid && <path className="solid" d={solid} />}
+    <svg viewBox="0 0 256 256" aria-hidden="true" className={className} data-side={side || undefined} data-picture={name} fill="currentColor">
+      {area && <path className="area" d={area} />}
+      <path d={outline} />
     </svg>
   );
 }
@@ -211,7 +184,7 @@ export function Button({ disabled, onClick, ...rest }: ButtonHTMLAttributes<HTML
 export function IconButton({ id, cmp, icon, label, act, disabled, on, keys, className = "" }: { id: string; cmp?: string; icon: Glyph; label: string; act: () => void; disabled?: boolean; on?: boolean; keys?: string; className?: string }) {
   return (
     <Button className={`icon-button ${className}`} data-ui={id} data-cmp={cmp} data-tip={keys ? `${label}  ${keys}` : label} aria-label={label} aria-pressed={on} disabled={disabled} onClick={act}>
-      <Icon name={icon} />
+      <Icon name={icon} filled={on} />
     </Button>
   );
 }

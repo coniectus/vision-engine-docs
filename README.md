@@ -24,17 +24,35 @@ All of the Roblox engine docs in one small app for Windows and Linux: about 980 
 <td width="50%" valign="top">
 
 ### Finds things fast
-Type a name, or what you want to do, like "how to tween".
+Type a name, or ask a question like "how do I make a door open".
 
-<img src="docs/images/search.webp" alt="Search results for how to tween">
+<img src="docs/images/search.webp" alt="Search results for how do I make a door open">
 
 </td>
 <td width="50%" valign="top">
 
 ### Shows how things connect
-See the family of a class, and everything that uses it.
+All classes on one map. What is used together stands together.
 
-<img src="docs/images/map.webp" alt="The family tree of BasePart and the classes that use it">
+<img src="docs/images/map.webp" alt="The map of the engine with its regions">
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### Explains a script
+Paste one, or a picture of one. It says what each line does, and finds misspelled names and old ways.
+
+<img src="docs/images/explain.webp" alt="A script with an explanation beside each line">
+
+</td>
+<td valign="top">
+
+### Knows the web API too
+Every public address, who can use it, and an example to copy.
+
+<img src="docs/images/web-api.webp" alt="The list of web addresses">
 
 </td>
 </tr>
@@ -102,11 +120,11 @@ You do not have to take my word for the rest:
 - **The code is public.** Everything in the app is in this repository, and you can [build it yourself](#build-from-source).
 - **GitHub builds the downloads**, not my computer. Each file has a proof of which code it was made from. With the [GitHub command line](https://cli.github.com) you can check a file yourself:
   ```
-  gh attestation verify VisionEngineDocs-0.9.3-setup.exe --repo coniectus/vision-engine-docs
+  gh attestation verify VisionEngineDocs-0.10.0-setup.exe --repo coniectus/vision-engine-docs
   ```
 - **Checksums** are in `SHA256SUMS.txt` of each release.
 - **It needs no administrator rights on Windows.** It installs only for you, and the portable one installs nothing.
-- **It never touches Roblox.** It does not need your Roblox account, and it does not read or change the game or Studio.
+- **It never touches Roblox.** It does not need your Roblox account, and it does not read or change the game or Studio. **Read from screen** is off until you turn it on, and then it only sees the box that you draw.
 - **Updates are signed.** The app refuses one that was not made by this project.
 
 ## Languages
@@ -127,6 +145,7 @@ Take the whole library with you, or only the classes you pick and what they need
 | TypeScript | roblox-ts and other TypeScript projects |
 | JSON with a schema | Your own tools |
 | Markdown | Reading, wikis and notes |
+| App for your game | A small web app of your own, with the parts you pick |
 
 Each export shows its files first and explains how to use them.
 
@@ -136,7 +155,8 @@ Each export shows its files first and explains how to use them.
 - It connects to Roblox and GitHub to fetch the public docs, and to GitHub to look for a new version. You can turn both off.
 - A language for the pages comes from Mozilla, only when you ask for it. The translation itself runs on your computer.
 - Pictures, videos and sounds are off until you turn them on. YouTube has its own switch.
-- Your searches stay on your computer.
+- Your searches stay on your computer. So do your scripts and pictures of your screen: they are read there, never sent and never saved.
+- "Read from screen" is off until you turn it on. It only sees the box you draw.
 
 ## Use with AI tools
 

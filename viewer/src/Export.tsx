@@ -7,7 +7,7 @@ import { Button, Capped, Code, Fold, Icon, KindIcon, LookIcon, Problem, Segments
 
 /** Stands for the folder in paths and settings until there is one. */
 const SOMEWHERE = "YOUR-FOLDER";
-const FORMATS: Record<string, Look> = { "luau-types": "editor green", json: "braces yellow", typescript: "typescript blue", vdp: "vision cyan" };
+const FORMATS: Record<string, Look> = { "luau-types": "editor green", json: "braces yellow", typescript: "typescript blue", app: "web cyan", vdp: "vision cyan" };
 
 export function ExportPage() {
   const { route, patch, settings, save, toast, copy } = useUI();
@@ -16,10 +16,12 @@ export function ExportPage() {
   const format = formats.find((f) => f.id === (route.format ?? settings.seen.exportFormat)) ?? formats[0];
   const folder = (settings.seen.exportFolder ?? "").trim();
   const whole = format?.id === "vdp";
-  const roots = whole ? [] : (route.roots ?? []);
-  const some = !whole && (roots.length > 0 || !!route.choosing);
-  const scope: Scope = roots.length ? { roots: roots.map((r) => ({ kind: r.kind, name: r.name })), withRelated: !route.alone } : { all: true };
-  const waiting = some && !roots.length;
+  const blocks = format?.blocks;
+  const picked = blocks ? (route.blocks ?? ["game", "message"]).filter((id) => blocks.some((b) => b.id === id)) : [];
+  const roots = whole || blocks ? [] : (route.roots ?? []);
+  const some = !whole && !blocks && (roots.length > 0 || !!route.choosing);
+  const scope: Scope = blocks ? { blocks: picked } : roots.length ? { roots: roots.map((r) => ({ kind: r.kind, name: r.name })), withRelated: !route.alone } : { all: true };
+  const waiting = blocks ? !picked.length : some && !roots.length;
   // The folder only appears in the texts, so the files are made again once its name is finished.
   const shownFolder = useRested(folder, 400);
   const preview = useData("export.preview", { format: format?.id ?? "", scope, folder: shownFolder || SOMEWHERE }, { enabled: !!format && !waiting, delay: 120, keep: true });
@@ -64,7 +66,8 @@ export function ExportPage() {
     try {
       const result = await call("export.write", { format: format.id, scope, folder });
       setWritten(result);
-      toast({ text: `${amount(result.files.length, "file")} exported`, tone: "good", ...(desktop ? { label: "Open folder", act: () => reveal(result.folder) } : { label: "Copy path", act: () => copy(result.folder) }) });
+      // The page itself says it, so a message is only for somebody who went on.
+      if (!act.current) toast({ text: `${amount(result.files.length, "file")} exported`, tone: "good", ...(desktop ? { label: "Open folder", act: () => reveal(result.folder) } : { label: "Copy path", act: () => copy(result.folder) }) });
     } catch (e) {
       setFailed(message(e));
       toast({ text: "The export did not finish", tone: "bad", label: "Try again", act: () => void write() });
@@ -84,7 +87,7 @@ export function ExportPage() {
           <input ref={field} data-ui="folder" aria-label="Folder" value={settings.seen.exportFolder ?? ""} placeholder="or type its path, like C:\Projects\types" spellCheck={false} readOnly={busy} onChange={(e) => setFolder(e.target.value)} onKeyDown={(e) => e.key === "Enter" && void write()} />
         </div>
         <Button className={folder ? "button primary" : "button"} data-ui="write" disabled={!ready || busy || !folder} onClick={() => void write()}>
-          {busy ? "Exporting" : waiting ? "Choose an entry first" : !folder ? "Pick a folder first" : ready ? `Export ${amount(data!.files.length, "file")}` : preview.error ? "Export" : "Getting ready"}
+          {busy ? "Exporting" : waiting ? (blocks ? "Choose a part first" : "Choose an entry first") : !folder ? "Pick a folder first" : ready ? `Export ${amount(data!.files.length, "file")}` : preview.error ? "Export" : "Getting ready"}
         </Button>
       </div>
       {/* This place keeps its height, so nothing below it moves when an export ends. */}
@@ -94,7 +97,7 @@ export function ExportPage() {
             <div className="written" data-ui="written" role="status">
               <Icon name="check" />
               <div>
-                <p>Saved in <code>{written.folder}</code></p>
+                <p>Saved in <code>{written.folder}</code> <button type="button" className="link" data-ui="export-folder" onClick={() => (desktop ? reveal(written.folder) : copy(written.folder))}>{desktop ? "Open folder" : "Copy path"}</button></p>
                 {written.kept.length > 0 && <p className="muted">Your {amount(written.kept.length, "changed file")} moved to a “replaced” folder beside {written.kept.length === 1 ? "it" : "them"}.</p>}
               </div>
             </div>
@@ -111,7 +114,18 @@ export function ExportPage() {
               </button>
             ))}
           </div>
-          {whole ? (
+          {blocks ? (
+            <fieldset className="blocks">
+              <legend>What it can do</legend>
+              {blocks.map((b) => (
+                <label className="setting" key={b.id}>
+                  <span>{b.title}<small>{b.about}</small></span>
+                  <input type="checkbox" role="switch" data-ui={`block-${b.id}`} checked={picked.includes(b.id)} disabled={busy} onChange={() => change({ blocks: picked.includes(b.id) ? picked.filter((id) => id !== b.id) : blocks.map((x) => x.id).filter((id) => id === b.id || picked.includes(id)) })} />
+                </label>
+              ))}
+              <p className="muted small">The app you get runs on your computer and needs a key that you make for your game. Put it only into that app. Vision Engine Docs never asks for it.</p>
+            </fieldset>
+          ) : whole ? (
             <p className="muted small">Always the whole library.</p>
           ) : (
             <Segments label="How much" id="scope" value={some ? "some" : "all"} options={[["all", "Whole library"], ["some", "Chosen entries"]]} pick={(v) => change(v === "all" ? { roots: undefined, choosing: false } : { choosing: true, filter: "" })} />
@@ -128,7 +142,7 @@ export function ExportPage() {
           )}
         </div>
         <div className="export-preview" data-ui="preview" aria-busy={preview.loading} data-stale={preview.loading && data ? "" : undefined}>
-          {waiting ? <p className="empty">Choose an entry to see its files.</p> : !data && <Waiting of={preview} rows={10} text={some ? "Getting the files ready." : "Getting the whole library ready. This can take a few seconds."} />}
+          {waiting ? <p className="empty">{blocks ? "Choose what the app can do to see its files." : "Choose an entry to see its files."}</p> : !data && <Waiting of={preview} rows={10} text={some ? "Getting the files ready." : "Getting the whole library ready. This can take a few seconds."} />}
           {data && (
             <>
               <section aria-label="What you get">
@@ -140,7 +154,7 @@ export function ExportPage() {
                     </Fold>
                   )}
                 </Capped>
-                <p className="muted small">{amount(data.entries, "entry", "entries")}.{format.needs.length > 0 && <> <span>{`Needs ${format.needs.join(", ")}.`}</span></>}</p>
+                <p className="muted small">{blocks ? amount(data.entries, "part") : amount(data.entries, "entry", "entries")}.{format.needs.length > 0 && <> <span>{`Needs ${format.needs.join(", ")}.`}</span></>}</p>
               </section>
               <section aria-label="How to use it">
                 <h2>How to use it</h2>
@@ -149,17 +163,18 @@ export function ExportPage() {
                     <li key={i}>
                       <b>{i === 0 && !folder ? "Pick a folder" : s.title}</b>
                       <p>{i === 0 && !folder ? "The files go into the folder you pick." : s.text}</p>
-                      {s.code && <Code text={readable(s.code)} id="copy-step" language="json" />}
-                      {s.code && !folder && <p className="muted small">{SOMEWHERE} becomes the real path once you pick a folder.</p>}
+                      {s.code && <Code text={readable(s.code)} id="copy-step" language={blocks ? "shell" : "json"} />}
+                      {s.code && !folder && !blocks && <p className="muted small">{SOMEWHERE} becomes the real path once you pick a folder.</p>}
                     </li>
                   ))}
                 </ol>
               </section>
-              <section aria-label="In your code">
+              {blocks && <p className="muted small">The key needs only: <code translate="no">{[...new Set(blocks.filter((b) => picked.includes(b.id)).flatMap((b) => b.scopes))].sort().join(", ") || "nothing"}</code></p>}
+              {!blocks && <section aria-label="In your code">
                 <h2>In your code</h2>
                 <Code text={data.example.code} language={data.example.language} title={data.example.language} />
                 <p className="muted">{data.example.explains}</p>
-              </section>
+              </section>}
             </>
           )}
         </div>

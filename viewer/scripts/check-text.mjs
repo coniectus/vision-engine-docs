@@ -18,7 +18,8 @@ for (const file of files) {
   if (codes.length) say("missing", catalog.filter((k) => !texts[k]));
   say("lost or changed a hole or a name", Object.entries(texts).filter(([k, v]) => fixed(k) !== fixed(v)).map(([k, v]) => `${k} => ${v}`));
   say("empty, broken or with a dash as a pause", Object.entries(texts).filter(([, v]) => !v.trim() || /\uFFFD|[\u200b-\u200d\u202a-\u202e]|\s[–—]\s/.test(v)).map(([k, v]) => `${k} => ${v}`));
-  say("no full stop as in English", Object.entries(texts).filter(([k, v]) => /[^.]\.$/.test(k) && !/[.。।۔։။។።᙮।!?…]$|[\u0E00-\u0E7F\u0E80-\u0EFF]$/.test(v)).map(([k, v]) => `${k} => ${v}`));
+  // Thai sentences end without a sign.
+  if (!file.startsWith("th.")) say("no full stop as in English", Object.entries(texts).filter(([k, v]) => /[^.]\.$/.test(k) && !/[.。।۔։။។።᙮।!?…]$|[\u0E00-\u0E7F\u0E80-\u0EFF]$/.test(v)).map(([k, v]) => `${k} => ${v}`));
 }
 console.log(`${files.length} languages, ${catalog.length} texts, ${bad} problems`);
 process.exit(bad ? 1 : 0);

@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Game desk</title><style>
+:root{color-scheme:dark light;--bg:#0d1110;--panel:#141a18;--in:#090c0b;--hov:#1d2623;--line:#26312d;--line2:#40514b;--t:#e8efec;--t2:#a5b3ad;--ac:#6fe0ae;--acm:#143628;--on:#04140d;--bad:#ff9a8f;--ring:#a9f5d2}
+@media(prefers-color-scheme:light){:root{--bg:#f8faf9;--panel:#fff;--in:#fff;--hov:#e9f0ed;--line:#dfe7e3;--line2:#8fa19a;--t:#13201b;--t2:#50625b;--ac:#0b6b46;--acm:#d5efe3;--on:#fff;--bad:#ad2a1c;--ring:#0b6b46}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 system-ui,sans-serif}
+main{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:980px;margin:0 auto;padding:24px 16px;gap:28px}
+h1{font-size:15px;margin:0 0 12px;padding:0 10px}h2{font-size:21px;line-height:1.25;margin:0 0 4px}p{margin:0 0 16px;color:var(--t2);max-width:56ch}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:5px}
+nav button{display:block;width:100%;text-align:left;padding:7px 10px;color:var(--t2)}nav button:hover{background:var(--hov)}nav button[aria-current]{background:var(--acm);color:var(--ac)}
+label{display:block;margin:0 0 14px}label span{display:block;font-size:13px;color:var(--t2);margin-bottom:4px}label.yes{display:flex;gap:8px;align-items:center}label.yes span{margin:0;font-size:15px;color:var(--t)}
+input:not([type=checkbox]),textarea{width:100%;max-width:460px;font:inherit;color:var(--t);background:var(--in);border:1px solid var(--line2);border-radius:5px;padding:7px 10px}textarea{min-height:84px;resize:vertical}input[type=checkbox]{width:17px;height:17px;accent-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.go{background:var(--ac);color:var(--on);padding:8px 16px;font-weight:600}.go:disabled{opacity:.6;cursor:default}.no{padding:8px 12px;color:var(--t2)}.no:hover{background:var(--hov)}
+.said{margin-top:18px;min-height:24px}.bad{color:var(--bad)}.good{color:var(--ac)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0}dt{color:var(--t2)}dd{margin:0;overflow-wrap:anywhere}
+pre{background:var(--in);border:1px solid var(--line);border-radius:6px;padding:12px;margin:0;overflow:auto;max-height:420px;font:13px/1.55 ui-monospace,Consolas,monospace}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr);gap:16px}nav{display:flex;flex-wrap:wrap;gap:4px}nav h1{width:100%;margin:0 0 4px}nav button{width:auto}}
+</style><main><nav aria-label="Actions"><h1>Game desk</h1></nav><section aria-live="polite"></section></main><script>
+const pass=location.hash.slice(1),nav=document.querySelector("nav"),box=document.querySelector("section"),kept={};let blocks=[],at;
+const make=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const words=n=>n.replace(/([a-z])([A-Z])/g,"$1 $2").toLowerCase().replace(/^./,c=>c.toUpperCase());
+const plain=v=>typeof v==="boolean"?(v?"Yes":"No"):/^\d{4}-\d\d-\d\dT/.test(v)?new Date(v).toLocaleString():/^[A-Z_]+$/.test(v)?words(v.toLowerCase().replaceAll("_"," ")):String(v);
+async function call(path,body){try{const r=await fetch(path,{method:body?"POST":"GET",headers:{"x-pass":pass},body:body&&JSON.stringify(body)});return await r.json()}catch{return{wrong:"The app is no longer running."}}}
+function open(b){at=b;for(const n of nav.querySelectorAll("button"))n.dataset.id===b.id?n.setAttribute("aria-current","page"):n.removeAttribute("aria-current");
+const mine=kept[b.id]??={},form=make("form",{noValidate:true}),said=make("div",{className:"said"}),row=make("div");
+for(const f of b.fields){const v=mine[f.name]??f.value??"";const i=f.type==="yes"?make("input",{type:"checkbox",checked:!!v}):f.long?make("textarea",{value:v}):make("input",{value:v,autocomplete:"off",inputMode:/id|number|hours/.test(f.type??"")?"decimal":"text"});if(f.most)i.maxLength=f.most;const keep=()=>mine[f.name]=f.type==="yes"?i.checked:i.value;keep();i.oninput=keep;const t=make("span",{textContent:f.label+(f.optional?" (optional)":"")});form.append(make("label",{className:f.type==="yes"?"yes":""},...(f.type==="yes"?[i,t]:[t,i])))}
+const start=()=>{row.replaceChildren(make("button",{className:"go",textContent:b.button}))};
+const run=async()=>{const go=row.querySelector(".go");go.disabled=true;said.replaceChildren(make("span",{textContent:"Asking Roblox"}));const r=await call("/act",{id:b.id,values:mine,sure:!!b.ask});start();if(at!==b)return;
+if(r.wrong)return said.replaceChildren(make("span",{className:"bad",textContent:r.wrong}));if(b.ask)return said.replaceChildren(make("span",{className:"good",textContent:"Done. Roblox accepted it."}));
+if(b.show){const d=make("dl");for(const k of b.show)if(r.back[k]!==undefined)d.append(make("dt",{textContent:words(k)}),make("dd",{textContent:plain(r.back[k])}));return said.replaceChildren(d)}
+said.replaceChildren(make("pre",{textContent:JSON.stringify(r.back.value??r.back,null,2)}))};
+form.onsubmit=e=>{e.preventDefault();if(!b.ask||row.dataset.asked){delete row.dataset.asked;return run()}row.dataset.asked="1";const no=make("button",{type:"button",className:"no",textContent:"Not now",onclick(){delete row.dataset.asked;start()}});row.replaceChildren(make("p",{textContent:b.ask}),make("button",{className:"go",textContent:"Yes, "+b.button.toLowerCase()}),no);no.focus()};
+start();form.append(row);box.replaceChildren(make("h2",{textContent:b.title}),make("p",{textContent:b.about}),form,said)}
+begin();async function begin(){const r=await call("/blocks");if(r.wrong)return box.replaceChildren(make("h2",{textContent:"This page is locked"}),make("p",{textContent:r.wrong}));blocks=r;for(const b of blocks){const n=make("button",{textContent:b.title,onclick:()=>open(b)});n.dataset.id=b.id;nav.append(n)}open(blocks[0])}
+</script></html>

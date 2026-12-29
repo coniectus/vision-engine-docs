@@ -1,5 +1,24 @@
 # Changes
 
+## 0.10.0
+
+New pages:
+
+- **Explain** reads a script line by line and says what it does. It marks misspelled names, wrong values and old ways, shows what to use now, and says when a script needs the server or the player's side. Everything stays on your computer.
+- **Read from screen**: draw a box around code in any program, and the app reads it. It is off until you turn it on, and you see the text before anything is explained. You can also paste a picture. The box is for Windows, pasting works everywhere.
+- **Map**: all classes in one picture. What is used together stands together.
+- **Web API**: every public address of the Roblox web, with who can use it and an example to copy. The app itself never asks for a key.
+- **Examples**: every script of the documentation in one list, with search.
+- **App for your game** in Export: pick what it should do and get a small working web app.
+
+Better than before:
+
+- Search understands questions, like "how do I make a door open". It looks at guides and examples too.
+- On Windows a small search box opens over other programs with Ctrl+Shift+F8. You can change the key or turn it off in the settings.
+- Pages of classes show their most used members first.
+- New icons.
+- A message about an update no longer gets in the way of scrolling.
+
 ## 0.9.3
 
 - The app runs on Linux: a `.deb` package for Ubuntu, Debian and Mint, and an AppImage for the others. It has the same window, tray and exports as on Windows.

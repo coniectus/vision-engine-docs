@@ -1,7 +1,7 @@
 /** Picks the icon of an entry from what it is. A look is a drawing and its hue, such as `part blue`. */
 import type { Kind, Member } from "../api.ts";
-import { patterns, shapes, wearers } from "./classIcons.ts";
-import { drawings } from "./drawings.ts";
+import { patterns, wearers } from "./classIcons.ts";
+import { drawings, shapes, type Drawing } from "./phosphor.ts";
 
 export type Look = `${string} ${string}`;
 export interface Known {
@@ -12,10 +12,13 @@ export interface Known {
   group?: string;
 }
 
-/** The lines of a drawing, then what is filled. */
-export const shapeOf = (look: Look): readonly [string, string?] => {
+/** The mark of this app stands for its own export format. */
+const OWN: Record<string, Drawing> = { vision: ["M26.7 48H80L128 149.3 176 48H229.3L144 213.3H112z"] };
+
+/** The outline of a picture, then the area behind it. */
+export const shapeOf = (look: Look): Drawing => {
   const name = look.split(" ")[0];
-  return (drawings as Record<string, [string, string?]>)[name] ?? shapes[name];
+  return OWN[name] ?? drawings[name] ?? shapes[name];
 };
 
 const worn = new Map(Object.entries(wearers).flatMap(([look, names]) => names.split(" ").map((name) => [name, look as Look] as const)));

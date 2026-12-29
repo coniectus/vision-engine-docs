@@ -1,9 +1,11 @@
-//! Names first, then parts of names, typing errors, and last the texts.
+//! Names first, then parts of names and typing errors. A question goes to `question`, and last come the texts.
+mod question;
 use crate::{
     api::ApiError,
     catalog::{internal, Catalog},
-    DocEntity,
+    DocCodeSample, DocEntity,
 };
+use question::{Questions, Source};
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 
@@ -50,6 +52,7 @@ pub struct Index {
     words: HashMap<String, Vec<(usize, u8)>>,
     /// How often examples and guides use a name.
     usage: HashMap<String, u32>,
+    questions: Questions,
 }
 
 /// `FindFirstChild` as find, first, child.
@@ -88,6 +91,58 @@ fn words(text: &str) -> impl Iterator<Item = &str> {
         .filter(|w| (2..=64).contains(&w.len()))
 }
 
+/// The answers for all items in their order, worked out on a few threads.
+fn spread<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get().min(4));
+    // Long and short texts stand in groups, so everyone takes small shares until none is left.
+    let size = (items.len() / (threads * 16)).max(1);
+    let shares: Vec<&[T]> = items.chunks(size).collect();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let mut done: Vec<(usize, Vec<R>)> = std::thread::scope(|scope| {
+        let run = || {
+            let mut mine = Vec::new();
+            loop {
+                let at = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let Some(share) = shares.get(at) else {
+                    return mine;
+                };
+                mine.push((at, share.iter().map(&work).collect()))
+            }
+        };
+        let others: Vec<_> = (1..threads).map(|_| scope.spawn(run)).collect();
+        let mut all = run();
+        for other in others {
+            match other.join() {
+                Ok(part) => all.extend(part),
+                Err(panic) => std::panic::resume_unwind(panic),
+            }
+        }
+        all
+    });
+    done.sort_unstable_by_key(|(at, _)| *at);
+    done.into_iter().flat_map(|(_, part)| part).collect()
+}
+/// Lowercase word to the rows whose text contains it, with how often.
+fn text_words(rows: &[Row], sources: &[Source<'_>]) -> HashMap<String, Vec<(usize, u8)>> {
+    // Addresses and markup are not words of a text.
+    let bodies = spread(sources, |s| crate::text::plain(s.body));
+    let mut all: HashMap<String, Vec<(usize, u8)>> = HashMap::new();
+    for (id, (row, body)) in rows.iter().zip(&bodies).enumerate() {
+        for word in words(&row.summary).chain(words(body)) {
+            let word = word.to_ascii_lowercase();
+            let list = match all.get_mut(&word) {
+                Some(list) => list,
+                None => all.entry(word).or_default(),
+            };
+            match list.last_mut() {
+                Some((last, n)) if *last == id => *n = n.saturating_add(1),
+                _ => list.push((id, 1)),
+            }
+        }
+    }
+    all
+}
+
 struct Item<'a> {
     kind: &'static str,
     owner: &'a str,
@@ -98,9 +153,10 @@ struct Item<'a> {
     tags: &'a [String],
     summary: &'a str,
     body: &'a str,
+    samples: &'a [DocCodeSample],
 }
 impl Index {
-    pub fn new(c: &Catalog) -> Self {
+    pub fn new<'a>(c: &'a Catalog) -> Self {
         let mut usage: HashMap<&str, u32> = HashMap::new();
         for d in c.docs.values() {
             let guide = (d.kind == "guide").then_some(d.description.as_str());
@@ -119,23 +175,16 @@ impl Index {
             (12 - (uses + 1).ilog2().min(12)) as u8 + 3 * popularity(name)
         };
         let mut idx = Self::default();
-        let mut push = |item: Item<'_>| {
+        let mut sources = Vec::new();
+        let mut push = |item: Item<'a>| {
             let id = idx.rows.len();
+            sources.push(Source {
+                row: id as u32,
+                body: item.body,
+                samples: item.samples,
+            });
             if !item.owner.is_empty() {
                 idx.owners.entry(item.owner.into()).or_default().push(id)
-            }
-            // Addresses and markup are not words of a text.
-            let body = crate::text::plain(item.body);
-            for word in words(item.summary).chain(words(&body)) {
-                let word = word.to_ascii_lowercase();
-                let list = match idx.words.get_mut(&word) {
-                    Some(list) => list,
-                    None => idx.words.entry(word).or_default(),
-                };
-                match list.last_mut() {
-                    Some((last, n)) if *last == id => *n = n.saturating_add(1),
-                    _ => list.push((id, 1)),
-                }
             }
             let kind = match item.kind {
                 "class" | "datatype" | "library" | "global" => 0,
@@ -172,14 +221,15 @@ impl Index {
                 family,
             })
         };
-        let empty = DocEntity::default();
+        static EMPTY: std::sync::LazyLock<DocEntity> = std::sync::LazyLock::new(DocEntity::default);
+        let empty: &DocEntity = &EMPTY;
         let parents: HashSet<_> = c
             .classes
             .values()
             .filter_map(|c| c.superclass.as_deref())
             .collect();
         for (name, cl) in &c.classes {
-            let doc = c.doc("class", name).unwrap_or(&empty);
+            let doc = c.doc("class", name).unwrap_or(empty);
             push(Item {
                 kind: "class",
                 owner: "",
@@ -194,6 +244,7 @@ impl Index {
                 tags: &cl.caveats.flags,
                 summary: &doc.summary,
                 body: &doc.description,
+                samples: &doc.samples,
             });
             let texts: HashMap<_, _> = doc.members.iter().map(|d| (&d.name, d)).collect();
             for m in &cl.members {
@@ -208,11 +259,12 @@ impl Index {
                     tags: &m.caveats.flags,
                     summary: d.map_or("", |d| &d.summary),
                     body: d.map_or("", |d| &d.description),
+                    samples: d.map_or(&[], |d| &d.samples),
                 });
             }
         }
         for (name, e) in &c.enums {
-            let doc = c.doc("enum", name).unwrap_or(&empty);
+            let doc = c.doc("enum", name).unwrap_or(empty);
             push(Item {
                 kind: "enum",
                 owner: "",
@@ -223,6 +275,7 @@ impl Index {
                 tags: &e.caveats.flags,
                 summary: &doc.summary,
                 body: &doc.description,
+                samples: &doc.samples,
             });
             for item in &e.items {
                 let d = doc.members.iter().find(|d| d.name == item.name);
@@ -236,6 +289,7 @@ impl Index {
                     tags: &item.caveats.flags,
                     summary: d.map_or("", |d| &d.summary),
                     body: "",
+                    samples: &[],
                 })
             }
         }
@@ -257,6 +311,7 @@ impl Index {
                 tags: &d.tags,
                 summary: &d.summary,
                 body: &d.description,
+                samples: &d.samples,
             });
             for m in &d.members {
                 push(Item {
@@ -269,9 +324,18 @@ impl Index {
                     tags: &m.tags,
                     summary: &m.summary,
                     body: &m.description,
+                    samples: &m.samples,
                 })
             }
         }
+        let rows = &idx.rows;
+        let (texts, questions) = std::thread::scope(|scope| {
+            let texts = scope.spawn(|| text_words(rows, &sources));
+            let questions = Questions::new(rows, &sources);
+            (texts.join().unwrap_or_default(), questions)
+        });
+        idx.words = texts;
+        idx.questions = questions;
         idx.usage = c
             .classes
             .values()
@@ -456,6 +520,7 @@ impl Catalog {
         if words.is_empty() {
             return Ok(json!({"hits":[],"total":0}));
         }
+        let typed = words.clone();
         if words.len() > 2 && words.iter().any(|w| !filler(w)) {
             words.retain(|w| !filler(w))
         }
@@ -531,9 +596,11 @@ impl Catalog {
                 (tier, _) => (tier, r.rank),
             };
             let key = (
-                r.hidden,
+                r.hidden && (score != EXACT || !r.owner.is_empty()),
                 tier,
-                r.kind == "enumItem" || (r.kind == "guide" && (words.len() < 2 || score > PREFIX)),
+                r.hidden
+                    || r.kind == "enumItem"
+                    || (r.kind == "guide" && (words.len() < 2 || score > PREFIX)),
                 u8::MAX - uses,
                 cost,
                 r.lower.len(),
@@ -592,13 +659,52 @@ impl Catalog {
                 break;
             }
         }
-        let total = results.len();
-        if total > limit {
-            results.select_nth_unstable_by_key(limit, |r| r.0);
-            results.truncate(limit)
+        // With its typing errors gone, a question may name something after all.
+        if best.get() >= TYPO && !dotted {
+            if let Some(q) = self.index.questions.corrected(&words) {
+                let mut args = args.clone();
+                args["q"] = json!(q);
+                return self.search(&args);
+            }
         }
         results.sort_unstable_by_key(|r| r.0);
-        let hits: Vec<_> = results.into_iter().map(|(_, score, i, owner)| {
+        let mut results: Vec<_> = results
+            .into_iter()
+            .map(|(_, score, i, owner)| (score, i, owner))
+            .collect();
+        // One word that is a name, or the start of one, is no question.
+        let named = best.get() < TYPO || (best.get() == TYPO && words.len() == 1);
+        // "How to tween" asks for the way to do it, "tween" for the name.
+        let asks = typed.len() > 1 && typed[0] == "how" && !typed.contains(&"use");
+        if words.len() == 1 && (best.get() > EXACT || asks) && !enums_only {
+            let means = self.index.questions.means(&whole).into_iter();
+            let means = means.filter(|i| allowed(&self.index.rows[*i], TEXT));
+            results.splice(0..0, means.map(|i| (PREFIX, i, None)));
+        }
+        if !enums_only && !(named && words.len() == 1) {
+            let asked = self
+                .index
+                .questions
+                .ask(&self.index.rows, q, limit, |r| allowed(r, TEXT));
+            let texts = results.partition_point(|(score, _, _)| named && *score != TEXT);
+            let mut rest = results.split_off(texts);
+            results.extend(asked.into_iter().map(|i| (TEXT, i, None)));
+            results.append(&mut rest);
+        }
+        // An everyday phrase that is the whole question has a known answer.
+        if best.get() > EXACT && !dotted && !enums_only {
+            let means = self.index.questions.phrase(&typed).into_iter();
+            let means = means.filter(|i| allowed(&self.index.rows[*i], TEXT));
+            results.splice(0..0, means.map(|i| (PREFIX, i, None)));
+        }
+        let mut seen = HashSet::new();
+        results.retain(|(_, i, owner)| {
+            let r = &self.index.rows[*i];
+            seen.insert((r.scope, owner.as_ref().unwrap_or(&r.owner).clone(), &r.name))
+        });
+        let total = results.len();
+        results.truncate(limit);
+        let hits: Vec<_> = results.into_iter().map(|(score, i, owner)| {
             let r = &self.index.rows[i];
             let owner = owner.as_deref().or((!r.owner.is_empty()).then_some(r.owner.as_str()));
             let mut v = json!({"kind":r.kind,"owner":owner,"name":r.name,"summary":crate::text::line(&r.summary),"deprecated":r.deprecated,
@@ -619,7 +725,7 @@ impl Catalog {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use std::io::Read;
 
@@ -653,14 +759,20 @@ mod tests {
         out
     }
     /// All names, summaries and real word counts of engine 0.751. See tools/make-search-fixture.py.
-    fn library() -> Catalog {
+    pub(crate) fn library() -> Catalog {
+        library_with(|_| ())
+    }
+    pub(crate) fn library_with(
+        change: impl FnOnce(&mut Vec<crate::creator_docs::DocEntity>),
+    ) -> Catalog {
         let dump =
             crate::parse::parse_dump(&unpack(include_bytes!("../tests/fixtures/api-751.json.gz")))
                 .unwrap();
-        let docs = serde_json::from_slice(&unpack(include_bytes!(
+        let mut docs = serde_json::from_slice(&unpack(include_bytes!(
             "../tests/fixtures/docs-751.json.gz"
         )))
         .unwrap();
+        change(&mut docs);
         Catalog::build(dump, docs)
     }
     #[test]
@@ -722,6 +834,60 @@ mod tests {
         assert!(find("BodyVelocity", false));
         assert!(!find("bodyvel", false));
         assert!(find("bodyvel", true));
+    }
+    #[test]
+    fn everyday_words_name_known_pages() {
+        let library = library();
+        let ids: HashSet<String> = library
+            .index
+            .rows
+            .iter()
+            .map(|r| match r.owner.as_str() {
+                "" => r.name.clone(),
+                owner => format!("{owner}.{}", r.name),
+            })
+            .collect();
+        let list: HashMap<String, HashMap<String, f32>> =
+            serde_json::from_str(include_str!("search/everyday.json")).unwrap();
+        let pages: HashSet<_> = list.values().flat_map(HashMap::keys).collect();
+        // A few pages come and go with the documentation. Many missing ones mean a broken list.
+        let gone: Vec<_> = pages.iter().filter(|p| !ids.contains(**p)).collect();
+        assert!(gone.len() * 20 < pages.len(), "{gone:?}");
+        assert!(list
+            .values()
+            .flat_map(HashMap::values)
+            .all(|v| *v > 0.0 && *v <= 1.0));
+    }
+    #[test]
+    fn questions_short_forms_and_errors_are_understood() {
+        let library = library();
+        for (q, wanted) in [
+            ("plr", "Player"),
+            ("uis", "UserInputService"),
+            ("scrollframe", "ScrollingFrame"),
+            ("humaniod helth", "Health"),
+            ("how do i make a part invisible", "Transparency"),
+            ("bodygyro", "BodyGyro"),
+        ] {
+            let found = library.search(&json!({"q":q,"limit":3})).unwrap();
+            let names: Vec<_> = found["hits"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|h| &h["name"])
+                .collect();
+            assert!(names.iter().any(|n| *n == wanted), "{q}: {names:?}");
+        }
+        // Strange input is answered too.
+        for q in [
+            "\u{e9}\u{e9}\u{e9} \u{1f600}",
+            "-- ; '' \"",
+            "a a a a a a a a",
+            "enum.",
+            "?",
+        ] {
+            library.search(&json!({"q":q})).unwrap();
+        }
     }
     #[test]
     fn kinds_narrow_the_answer() {

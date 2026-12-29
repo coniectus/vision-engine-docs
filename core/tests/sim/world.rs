@@ -91,6 +91,10 @@ fn archive(revision: u32, keep: usize) -> Vec<u8> {
     }
     if keep > 1 {
         add("content/en-us/reference/engine/libraries/task.yaml".into(), format!("name: task\ntype: library\nsummary: d{c}\nfunctions:\n  - name: task.wait\n    summary: d{c}\n    parameters:\n      - name: duration\n        type: number\n    returns:\n      - type: number\n"));
+        add("content/en-us/reference/cloud/openapi.json".into(), json!({
+            "servers": [{"url": "https://apis.example"}],
+            "paths": {"/v1/rooms": {"get": {"summary": format!("d{c}")}, "post": {"summary": format!("d{c}")}}},
+        }).to_string());
         for n in 0..c + 2 {
             add(
                 format!("content/en-us/guides/g{n}.md"),

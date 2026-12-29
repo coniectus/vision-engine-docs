@@ -122,3 +122,12 @@ test("releases stand in groups of a hundred, newest first", () => {
   assert.deepEqual(L.groupReleases([701, 700, 699, 600, 308]), [{ group: 7, list: [701, 700] }, { group: 6, list: [699, 600] }, { group: 3, list: [308] }]);
   assert.deepEqual(L.groupReleases([]), []);
 });
+
+test("keys for every program leave letters and common shortcuts alone", () => {
+  const press = (code, held = "", key = code) => L.keysFrom({ code, key, ctrlKey: held.includes("c"), altKey: held.includes("a"), shiftKey: held.includes("s"), metaKey: held.includes("m") });
+  assert.equal(press("F8", "cs"), "Ctrl+Shift+F8");
+  assert.equal(press("KeyD", "cs"), "Ctrl+Shift+D");
+  assert.equal(press("Digit1", "as"), "Alt+Shift+1");
+  assert.equal(press("ControlLeft", "c", "Control"), null);
+  for (const [code, held] of [["F8", ""], ["KeyC", "c"], ["KeyE", "ca"], ["F4", "a"], ["F12", "c"], ["F8", "cm"], ["Space", "cs"]]) assert.equal(press(code, held), "", code + held);
+});

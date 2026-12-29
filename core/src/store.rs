@@ -96,6 +96,7 @@ CREATE TABLE IF NOT EXISTS release_pages (
 
 CREATE TABLE IF NOT EXISTS doc_signatures(id INTEGER PRIMARY KEY,parameters TEXT NOT NULL,returns TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS doc_paths(id INTEGER PRIMARY KEY,path TEXT NOT NULL,fingerprint TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS web_actions(id TEXT PRIMARY KEY,data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS progress(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS changes(release INTEGER PRIMARY KEY,data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY AUTOINCREMENT,at INTEGER NOT NULL,parts TEXT NOT NULL,summary TEXT NOT NULL,can_undo INTEGER NOT NULL);
@@ -596,6 +597,7 @@ impl Store {
         Ok(crate::creator_docs::CreatorDocsDump {
             entities,
             parse_errors: Vec::new(),
+            web: crate::web::load(self)?,
         })
     }
     pub(crate) fn status(&self, path: &Path) -> Result<Value> {
@@ -650,6 +652,10 @@ mod tests {
     use super::*;
 
     #[test]
+    #[cfg_attr(
+        not(debug_assertions),
+        ignore = "a finished app writes to its own library"
+    )]
     fn a_library_in_a_source_folder_is_only_read() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("a.sqlite");

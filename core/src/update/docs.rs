@@ -4,7 +4,7 @@ use crate::creator_docs::*;
 use std::collections::HashMap;
 
 /// Changes when the reader stores more or other data from the same archive.
-pub(super) const READER: &str = "4";
+pub(super) const READER: &str = "5";
 const DAY: i64 = 86_400;
 
 fn persist(tx: &rusqlite::Connection, docs: &CreatorDocsDump) -> anyhow::Result<()> {
@@ -121,6 +121,24 @@ fn same_text(a: &DocEntity, b: &DocEntity) -> bool {
     a.summary == b.summary && a.description == b.description && texts(a) == texts(b)
 }
 
+/// What is different about the web API. None when much of it is missing, so that the saved list stays.
+fn web_news(old: &[crate::web::Action], new: &[crate::web::Action]) -> Option<Counts> {
+    if new.is_empty() || new.len() * 5 < old.len() * 4 {
+        return None;
+    }
+    let mut before: HashMap<_, _> = old.iter().map(|a| (a.id(), a)).collect();
+    let mut news = Counts::default();
+    for a in new {
+        match before.remove(&a.id()) {
+            None => news.added += 1,
+            Some(b) if a == b => {}
+            Some(_) => news.changed += 1,
+        }
+    }
+    news.removed = before.len();
+    Some(news)
+}
+
 pub(super) fn apply(job: &mut Job<'_>, head: &Head) -> anyhow::Result<Counts> {
     let s = job.s;
     let url = format!(
@@ -184,6 +202,12 @@ pub(super) fn apply(job: &mut Job<'_>, head: &Head) -> anyhow::Result<Counts> {
         e.resolve(&known, false);
     }
     result.removed = previous.len();
+    let web = web_news(&crate::web::load(s)?, &docs.web);
+    if let Some(news) = web {
+        result.added += news.added;
+        result.changed += news.changed;
+        result.removed += news.removed;
+    }
     let same = result.total() == 0 && s.doc_meta("reader")?.as_deref() == Some(READER);
     job.save("docs", result.save(!same), |tx| {
         if !same {
@@ -200,6 +224,9 @@ pub(super) fn apply(job: &mut Job<'_>, head: &Head) -> anyhow::Result<Counts> {
                 tx.execute_batch(crate::store::SCHEMA)?;
             }
             persist(tx, &docs)?;
+            if web.is_some() {
+                crate::web::save(tx, &docs.web)?
+            }
         }
         tx.execute_batch("DELETE FROM sample_pages WHERE NOT EXISTS (SELECT 1 FROM doc_paths WHERE path=sample_pages.path)")?;
         for (k, v) in [

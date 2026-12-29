@@ -66,7 +66,7 @@ export function AppWatch() {
       if (found?.state !== "new") return set({ error: undefined });
       const text = `Version ${found.version} is here`;
       toast({ text, tone: "good", label: "See it", act: () => go({ page: "settings", open: ["app"] }) });
-      void host.notify(say(text), "settings").catch(() => undefined);
+      void host.notify(say(text), "app").catch(() => undefined);
     }, 4000);
     return () => clearTimeout(timer);
   }, []);
@@ -74,13 +74,8 @@ export function AppWatch() {
 }
 
 export function AppVersion() {
-  const { settings: { seen }, save, toast, route } = useUI();
+  const { settings: { seen }, save, toast } = useUI();
   const { version, installed, manual, step, found, progress, error } = useApp();
-  useEffect(() => {
-    if (linux && version && route.open?.includes("app")) {
-      document.querySelector('[data-ui="app-version"]')?.scrollIntoView({ block: "center" });
-    }
-  }, [route.open, version]);
   if (!desktop) return null;
   const fresh = found?.state === "new" ? found : undefined;
   const action = updateAction(linux, installed, manual || found?.state === "manual", !!fresh, step === "here" || step === "opening");

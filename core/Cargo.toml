@@ -13,7 +13,7 @@ package = []
 [dependencies]
 anyhow.workspace = true
 serde.workspace = true
-serde_json.workspace = true
+serde_json = { workspace = true, features = ["unbounded_depth"] }
 rusqlite.workspace = true
 reqwest.workspace = true
 sha2.workspace = true
@@ -22,6 +22,9 @@ tar.workspace = true
 serde_norway = "0.9"
 regex = "1"
 base64 = "0.22"
+
+[build-dependencies]
+cc = "1"
 
 [dev-dependencies]
 tempfile = "3"

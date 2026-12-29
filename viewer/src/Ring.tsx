@@ -2,9 +2,9 @@ import { useEffect, useRef } from "react";
 import { growing, SETTLED } from "./motion";
 
 /** Things that touch their neighbors carry the ring on their inside. */
-export const INSIDE = ".row, .place, .choice, .format, .node, .fold-button, .segments button, .menu button, .window-buttons button";
-/** Text fields show the focus by their border. The page itself is no control. */
-export const NEVER = "main, .layer, input:not([type='checkbox']), textarea, iframe";
+export const INSIDE = ".row, .place, .choice, .format, .node, .fold-button, .segments button, .menu button, .map-links button, .window-buttons button";
+/** Text fields show the focus by their border. The page itself and a heading are no controls. */
+export const NEVER = "main, h1, .layer, input:not([type='checkbox']), textarea, iframe";
 const ROOM = 4;
 
 /**

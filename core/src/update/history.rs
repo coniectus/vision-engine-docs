@@ -14,6 +14,7 @@ const TABLES: &[&str] = &[
     "doc_paths",
     "release_pages",
     "changes",
+    "web_actions",
 ];
 
 pub fn history(s: &Store) -> anyhow::Result<Value> {
@@ -31,7 +32,7 @@ pub fn history(s: &Store) -> anyhow::Result<Value> {
 fn discard(s: &Store, id: i64) -> anyhow::Result<()> {
     for table in TABLES {
         s.conn
-            .execute_batch(&format!("DROP TABLE undo_{id}_{table}"))?;
+            .execute_batch(&format!("DROP TABLE IF EXISTS undo_{id}_{table}"))?;
     }
     s.conn
         .execute("UPDATE jobs SET can_undo=0 WHERE id=?", [id])?;
@@ -95,6 +96,15 @@ pub fn undo(s: &Store, id: &str) -> Result<(), ApiError> {
         ));
     }
     for table in TABLES {
+        // A copy of an older version of the app does not have every table.
+        let copied: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name=?)",
+            [format!("undo_{id}_{table}")],
+            |r| r.get(0),
+        )?;
+        if !copied {
+            continue;
+        }
         tx.execute_batch(&format!(
             "DELETE FROM {table}; INSERT INTO {table} SELECT * FROM undo_{id}_{table};"
         ))?;

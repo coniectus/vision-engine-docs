@@ -173,12 +173,14 @@ mod tests {
                 "{}",
                 l.code
             );
-            assert!(l.version.chars().all(|c| c.is_ascii_digit() || c == '.' || c == '-'));
+            assert!(l
+                .version
+                .chars()
+                .all(|c| c.is_ascii_digit() || c == '.' || c == '-'));
             assert!(l.files.len() >= 3, "{}", l.code);
             for f in &l.files {
-                assert!(
-                    ["lex", "model", "vocab", "srcvocab", "trgvocab"].contains(&f.part.trim_start_matches("back-"))
-                );
+                assert!(["lex", "model", "vocab", "srcvocab", "trgvocab"]
+                    .contains(&f.part.trim_start_matches("back-")));
                 assert_eq!(f.sha256.len(), 64);
                 assert!(f.bytes > 0 && f.bytes < crate::fetch::MODEL_LIMIT as u64);
                 assert!(!f.url.contains(".."));
@@ -189,7 +191,14 @@ mod tests {
     fn a_wrong_download_is_never_kept() {
         let room = tempfile::tempdir().unwrap();
         let library = room.path().join("a.sqlite");
-        let error = load(&library, &Fixed(b"other".to_vec()), "es", &AtomicU8::new(1), &mut |_| {}).unwrap_err();
+        let error = load(
+            &library,
+            &Fixed(b"other".to_vec()),
+            "es",
+            &AtomicU8::new(1),
+            &mut |_| {},
+        )
+        .unwrap_err();
         assert_eq!(error.code, "checksum");
         let left = fs::read_dir(folder(&library, find("es").unwrap()))
             .unwrap()
@@ -197,7 +206,14 @@ mod tests {
         assert_eq!(left, 0);
         assert_eq!(file(&library, "es", "model").unwrap_err().code, "missing");
         for bad in ["../es", "", "xx"] {
-            assert!(load(&library, &Fixed(vec![]), bad, &AtomicU8::new(1), &mut |_| {}).is_err());
+            assert!(load(
+                &library,
+                &Fixed(vec![]),
+                bad,
+                &AtomicU8::new(1),
+                &mut |_| {}
+            )
+            .is_err());
         }
         assert!(file(&library, "es", "../a.sqlite").is_err());
     }

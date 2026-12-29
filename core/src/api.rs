@@ -101,6 +101,8 @@ pub fn should_update_on_open(enabled: bool, last_complete: Option<i64>, now: i64
 pub struct Api {
     path: PathBuf,
     catalog: Mutex<Option<(i64, Arc<Catalog>)>>,
+    /// One load at a time. A search during the first load waits for it instead of loading again.
+    loading: Mutex<()>,
     running: AtomicU8,
     network: Arc<dyn update::Network>,
     /// One sound at a time, so many at once do not fill the memory.
@@ -127,10 +129,11 @@ impl Api {
         network: Arc<dyn update::Network>,
     ) -> Result<Self, ApiError> {
         let path = path.as_ref().to_owned();
-        let store = Store::open(&path)?;
+        Store::open(&path)?;
         let api = Self {
             path,
             catalog: Mutex::new(None),
+            loading: Mutex::new(()),
             running: AtomicU8::new(0),
             network,
             sound: Mutex::new(()),
@@ -139,9 +142,11 @@ impl Api {
             page_limit: None,
             disturb: None,
         };
-        store.conn.execute_batch("BEGIN")?;
-        api.catalog(&store)?;
         Ok(api)
+    }
+    /// Loads the library before anyone asks for it. An error is told by the call that needs it.
+    pub fn warm(&self) {
+        let _ = self.follow();
     }
     fn catalog(&self, s: &Store) -> Result<Arc<Catalog>, ApiError> {
         let revision = s.state("revision")?.as_i64().unwrap_or(0);
@@ -159,6 +164,12 @@ impl Api {
         self.renew(s, revision)
     }
     fn renew(&self, s: &Store, revision: i64) -> Result<Arc<Catalog>, ApiError> {
+        let _one = self.loading.lock().unwrap_or_else(|p| p.into_inner());
+        if let Some((v, c)) = &*self.catalog.lock().unwrap_or_else(|p| p.into_inner()) {
+            if *v == revision {
+                return Ok(c.clone());
+            }
+        }
         let c = Arc::new(Catalog::load(s)?);
         *self.catalog.lock().unwrap_or_else(|p| p.into_inner()) = Some((revision, c.clone()));
         Ok(c)
@@ -336,6 +347,18 @@ impl Api {
                         .catalog(&store)?
                         .browse(field("kind")?, args["hidden"] == true),
                     "entry" => Ok(self.catalog(&store)?.entry(field("kind")?, field("name")?)),
+                    "web.list" => crate::web::list(&store),
+                    "web.entry" => crate::web::entry(&store, field("id")?),
+                    "example" => Ok(self
+                        .catalog(&store)?
+                        .example(field("name")?, args["member"].as_str().unwrap_or_default())),
+                    "examples" => Ok(self.catalog(&store)?.examples(
+                        args["q"].as_str().unwrap_or_default(),
+                        args["limit"].as_u64().unwrap_or(30).min(5000) as usize,
+                    )),
+                    "explain" => self
+                        .catalog(&store)?
+                        .explain(field("text")?, args["side"].as_str().unwrap_or_default()),
                     "map" => Ok(self.catalog(&store)?.map(field("name")?)),
                     n if n.starts_with("export.") => export::call(&store, name, &args),
                     _ => Err(ApiError::invalid()),
@@ -355,7 +378,7 @@ fn media(saved: &Value) -> Value {
     out
 }
 fn settings(s: &Store, changes: Option<&Value>) -> Result<Value, ApiError> {
-    let mut value = json!({"updateOnOpen":true,"dailyInTray":false,"keepInTray":true,"notifications":true,"theme":"dark","language":"","textScale":1.0,"showHidden":false,"recent":[],"pinned":[],"seen":{}});
+    let mut value = json!({"updateOnOpen":true,"dailyInTray":false,"keepInTray":true,"notifications":true,"theme":"dark","language":"","textScale":1.0,"showHidden":false,"hud":true,"hudKeys":"Ctrl+Shift+F8","screen":false,"screenKeys":"Ctrl+Shift+F9","recent":[],"pinned":[],"seen":{}});
     if changes.is_some() {
         s.conn.execute_batch("BEGIN IMMEDIATE")?
     }
@@ -369,10 +392,10 @@ fn settings(s: &Store, changes: Option<&Value>) -> Result<Value, ApiError> {
     if let Some(changes) = changes {
         for (k, v) in changes.as_object().ok_or_else(ApiError::invalid)? {
             let valid = match k.as_str() {
-                "updateOnOpen" | "dailyInTray" | "keepInTray" | "notifications" | "showHidden" => {
-                    v.is_boolean()
-                }
+                "updateOnOpen" | "dailyInTray" | "keepInTray" | "notifications" | "showHidden"
+                | "hud" | "screen" => v.is_boolean(),
                 "theme" | "language" => v.is_string(),
+                "hudKeys" | "screenKeys" => v.as_str().and_then(crate::keys::parse).is_some(),
                 "textScale" => v.as_f64().is_some_and(|f| f > 0.0),
                 "recent" | "pinned" => v.is_array(),
                 "media" => v.is_object(),

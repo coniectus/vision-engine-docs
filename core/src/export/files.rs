@@ -150,7 +150,7 @@ pub(super) fn write(store: &Store, folder: &str, b: &Bundle) -> io::Result<Value
         if !file
             .bytes()
             .all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))
-            || file.starts_with('.')
+            || (file.starts_with('.') && !matches!(file.as_str(), ".gitignore" | ".env.example"))
             || !seen.insert(file.to_ascii_lowercase())
         {
             return Err(io::Error::other("Invalid or repeated export filename"));

@@ -56,6 +56,8 @@ export interface Entry {
   memoryCategory?: string;
   chain: string[];
   children: string[];
+  /** What the scripts of the documentation use most of a class. */
+  mostUsed?: string[];
   usedBy: { kind: Kind; name: string; how: string }[];
   members: Member[];
   items?: { name: string; value: number; summary: string; deprecated: boolean }[];
@@ -120,12 +122,20 @@ export interface Settings {
   language: string;
   textScale: number;
   showHidden: boolean;
+  /** The small search box over other programs. */
+  hud: boolean;
+  hudKeys: string;
+  /** Reading a part of the screen: off until it is turned on. */
+  screen: boolean;
+  screenKeys: string;
   recent: Ref[];
   pinned: Ref[];
   seen: Seen;
   media?: MediaSettings;
 }
-export type Scope = { all: true } | { roots: { kind: Kind; name: string }[]; withRelated: boolean };
+export type Scope = { all: true } | { roots: { kind: Kind; name: string }[]; withRelated: boolean } | { blocks: string[] };
+/** A part of the small app that Export can make. */
+export interface Block { id: string; title: string; about: string; scopes: string[] }
 export interface Preview {
   files: { path: string; bytes: number; head: string }[];
   entries: number;
@@ -149,6 +159,29 @@ export interface Change {
   before: unknown;
   after: unknown;
 }
+/** What the reader of scripts says about one line. The first page of an old part is the new one. */
+export interface Said {
+  line: number;
+  text: string;
+  pages: Ref[];
+}
+/** Who can use an address of the web API. */
+export type Who = "game" | "key" | "open" | "login" | "unsaid";
+export interface WebItem { id: string; method: string; address: string; title: string; group: string; who: Who; deprecated: boolean }
+export interface WebField { name: string; type: string; required: boolean; summary?: string; choices?: string[] }
+export interface WebAction extends Omit<WebItem, "id"> {
+  about: string;
+  stage: string;
+  instead: string;
+  newer: string | null;
+  engine: string | null;
+  limit: string | null;
+  scopes: string[];
+  path: WebField[];
+  query: WebField[];
+  body: WebField[];
+}
+export type Side = "unknown" | "server" | "client";
 type None = Record<string, never>;
 
 export interface Calls {
@@ -159,6 +192,11 @@ export interface Calls {
   map: [{ name: string }, { center: string; chain: string[]; children: { name: string; count: number }[]; links: { to: string; kind: Kind; via: string[]; direction: "uses" | "usedBy" }[] }];
   releases: [None, { items: { release: number; title: string; date?: string; notes: number; stored: boolean }[] }];
   release: [{ release: number }, { release: number; url: string; notes: { kind: "improvement" | "fix"; status: "live" | "pending"; text: string }[]; api: { added: Delta[]; removed: Delta[]; changed: Change[] } | null } | null];
+  "web.list": [None, { items: WebItem[] }];
+  "web.entry": [{ id: string }, WebAction | null];
+  examples: [{ q: string; limit?: number }, { total: number; items: { title: string; code: string; from: Ref }[] }];
+  example: [{ name: string; member?: string }, (Sample & { line: number; from: Ref }) | null];
+  explain: [{ text: string; side: Side }, { lines: Said[]; mistakes: Said[]; old: (Said & { name: string; now: string | null })[]; only: Said | null }];
   "settings.get": [None, Settings];
   "settings.set": [{ changes: Partial<Settings> }, Settings];
   "update.check": [None, { state: string; parts: { id: Part; state: string; have: unknown; latest: unknown; message?: string }[] }];
@@ -171,7 +209,7 @@ export interface Calls {
   "language.file": [{ code: string; part: string }, { data: string }];
   "language.remove": [{ code: string }, { ready: boolean }];
   "media.sound": [{ url: string }, { type: string; bytes: number; data: string }];
-  "export.list": [None, { formats: { id: string; title: string; forWhom: string; files: string[]; needs: string[] }[] }];
+  "export.list": [None, { formats: { id: string; title: string; forWhom: string; files: string[]; needs: string[]; blocks?: Block[] }[] }];
   "export.preview": [{ format: string; scope: Scope; folder?: string }, Preview];
   "export.write": [{ format: string; scope: Scope; folder: string }, Written];
 }
@@ -224,6 +262,16 @@ export const host = {
   ready: () => invoke("painted"),
   window: (action: "minimize" | "toggleMaximize" | "close") => getCurrentWindow()[action](),
   events: (f: (action: string) => void) => listen<string>("viewer-action", (e) => f(e.payload)),
+  opened: (f: (hit: Hit) => void) => listen<Hit>("viewer-open", (e) => f(e.payload)),
+  hud: { ready: () => invoke<boolean>("hud_ready"), show: () => invoke("hud_show") },
+  screen: {
+    ready: () => invoke<boolean>("screen_ready"),
+    pick: () => invoke("screen_pick"),
+    take: () => invoke<ArrayBuffer>("screen_take"),
+    copy: (text: string) => invoke<boolean>("screen_copy", { text }),
+    taken: (f: () => void) => listen("viewer-screen", f),
+  },
+  pasted: () => invoke<ArrayBuffer>("pasted_picture"),
   folder: () => invoke<string | null>("pick_folder"),
   path: () => invoke<string>("data_path"),
   reveal: (path: string) => invoke("open_folder", { path }),
@@ -237,7 +285,7 @@ export const host = {
   texts: (texts: Record<string, string>) => invoke("texts", { texts }),
   trayAvailable: () => invoke<boolean>("tray_available"),
   report: (state: string, busy: boolean) => invoke("tray_status", { state, busy }),
-  notify: (body: string, action: "news" | "panel" | "settings") => invoke("notify", { body, action }),
+  notify: (body: string, action: "news" | "panel" | "app") => invoke("notify", { body, action }),
   app: {
     version: () => invoke<{ version: string; installed: boolean; manual: boolean }>("app_version"),
     look: () => invoke<AppFound>("app_look"),

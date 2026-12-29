@@ -1,6 +1,9 @@
 import { kinds, type Kind } from "./api";
 import { KINDS } from "./logic";
 import { Words } from "./language/Words";
+import { EngineMap } from "./EngineMap";
+import { ExampleList } from "./Examples";
+import { WebList, WebPage } from "./WebApi";
 import { Capped, Icon, KindIcon, Segments, useData, useUI, Waiting, walk } from "./ui";
 
 const folderName = (path: string) => {
@@ -9,11 +12,19 @@ const folderName = (path: string) => {
 };
 
 export function LibraryPage() {
+  const { route } = useUI();
+  return route.web ? <WebPage id={route.web} /> : <Kinds />;
+}
+
+function Kinds() {
   const { route, patch, settings, save, open } = useUI();
+  const web = route.web !== undefined;
+  const examples = route.examples !== undefined;
+  const chart = route.chart !== undefined;
   const kind: Kind = route.kind ?? "class";
   const filter = route.filter ?? "";
   const needle = filter.trim().toLowerCase();
-  const read = useData("browse", { kind, hidden: settings.showHidden });
+  const read = useData("browse", { kind, hidden: settings.showHidden }, { enabled: !web && !examples && !chart });
   const items = read.data?.items.filter((it) => it.name.toLowerCase().includes(needle)) ?? [];
   const byFolder = kind === "guide" && !needle;
   const groups = byFolder ? [...new Set(items.map((it) => it.group))].sort() : [""];
@@ -21,12 +32,13 @@ export function LibraryPage() {
     <div className="library" onKeyDown={(e) => walk(e, '[data-ui="library-item"]')}>
       <div className="page-head">
         <h1>Library</h1>
-        <Segments label="Kind" id="kind" value={kind} options={KINDS.map((k) => [k, kinds[k]] as const)} pick={(k) => patch({ kind: k, filter: "", open: [] })} />
+        <Segments<Kind | "web" | "examples" | "map"> label="Kind" id="kind" value={web ? "web" : examples ? "examples" : chart ? "map" : kind} options={[...KINDS.map((k) => [k, kinds[k]] as const), ["examples", "Examples"], ["web", "Web API"], ["map", "Map"]]} pick={(k) => patch({ filter: "", open: [], web: k === "web" ? "" : undefined, examples: k === "examples" ? 30 : undefined, chart: k === "map" ? "" : undefined, ...(k !== "web" && k !== "examples" && k !== "map" && { kind: k }) })} />
         <div className="field">
           <Icon name="search" />
-          <input data-ui="library-filter" aria-label={`Filter ${kinds[kind].toLowerCase()}`} placeholder="Filter" spellCheck={false} value={filter} onChange={(e) => patch({ filter: e.target.value })} />
+          <input data-ui="library-filter" aria-label={web ? "Filter the web API" : examples ? "Search the examples" : chart ? "Find a class" : `Filter ${kinds[kind].toLowerCase()}`} placeholder={chart ? "Find a class" : "Filter"} spellCheck={false} value={filter} onChange={(e) => patch({ filter: e.target.value })} />
         </div>
       </div>
+      {web ? <WebList /> : examples ? <ExampleList /> : chart ? <EngineMap /> : <>
       <Waiting of={read} rows={12} />
       {read.data && !items.length && (
         <div className="empty" data-ui="library-empty">
@@ -52,6 +64,7 @@ export function LibraryPage() {
           </section>
         );
       })}
+      </>}
     </div>
   );
 }

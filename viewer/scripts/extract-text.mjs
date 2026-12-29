@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const ts = createRequire(import.meta.url)('typescript');
 const root = fileURLToPath(new URL('../src/', import.meta.url));
 const output = join(root, 'language', 'strings', 'catalog.json');
-const SKIPPED = /(^|[\\/])(retired|dev|inspect|strings|sim|gizmos|icons|language)([\\/]|$)|DevInspect|\.test\.|\.d\.ts$/i;
+const SKIPPED = /(^|[\\/])(retired|dev|inspect|strings|sim|gizmos|icons|language)([\\/]|$)|DevInspect|webcode|\.test\.|\.d\.ts$/i;
 
 // Values with these names are never read by a person.
 const SILENT = new Set(['className', 'class', 'style', 'id', 'key', 'type', 'role', 'htmlFor', 'viewBox', 'd', 'fill', 'stroke', 'transform', 'xmlns', 'rel', 'target', 'href', 'src', 'icon', 'kind', 'mode', 'section', 'code', 'command', 'commandId', 'event', 'width', 'height', 'background', 'color', 'fontFamily', 'gridTemplateColumns', 'transition', 'animation', 'boxShadow', 'font', 'data-menu-target', 'data-region', 'aliases', 'keywords', 'match', 'examples', 'example', 'snippet', 'source', 'theme', 'swatch', 'apiName', 'className_', 'chord', 'shortcut', 'autoComplete', 'inputMode', 'spellCheck']);
@@ -44,9 +44,11 @@ export function readable(text) {
   return /^[\p{L}\d\s"'“”‘’(+]/u.test(words) || /^[,.:%)]/.test(words);
 }
 
+/** Names of keys and pictures that stand in lists. */
+const NAMES = /^(Ctrl|Alt|Shift|Meta|Control|web cyan)$/;
 const clean = text => text.replace(/\s+/g, ' ').trim();
 const found = new Map();
-const add = (raw, file) => { const text = clean(raw); if (readable(text) && !found.has(text)) found.set(text, file); };
+const add = (raw, file) => { const text = clean(raw); if (readable(text) && !NAMES.test(text) && !found.has(text)) found.set(text, file); };
 
 /** `a ${x} b` becomes "a {0} b"; short choices inside are spelled out, so plurals are whole sentences. */
 function template(node) {
@@ -105,7 +107,7 @@ for (const name of ['core/src/language.rs', 'core/src/api.rs', 'core/src/fetch.r
 }
 for (const line of readFileSync(join(root, 'language', 'strings', 'more.txt'), 'utf8').split(/\r?\n/)) if (line) found.set(line, 'more.txt');
 /** Commands of the library, drawings, names of looks and keys are no words for a reader. */
-const NOT_WORDS = /^(BEGIN|CREATE|DELETE|DROP|INSERT|SELECT|UPDATE) |^M\d+ ?\d|^M\d+\.\d|^cubic-|^and break|^\{0\}\{1\}:|^(Enum\.|Ctrl K$|Esc$|Enter$|Vision Engine Docs$|Vision\/|Part, |Part\.Anchored, )|^(added|book|braces|changed|clock|document|editor|fix|function|improvement|part|removed|sparkles|typescript|vision) (plain|yellow|file|pending|blue|green|cyan)$/;
+const NOT_WORDS = /^(BEGIN|CREATE|DELETE|DROP|INSERT|SELECT|UPDATE) |^M\d+ ?\d|^M\d+\.\d|^cubic-|^and break|^\{0\}\{1\}:|^(Enum\.|Ctrl K$|Esc$|Enter$|Vision Engine Docs$|Vision\/|Part, )|^(added|book|braces|changed|clock|document|editor|fix|function|improvement|part|removed|sparkles|typescript|vision) (plain|yellow|file|pending|blue|green|cyan)$/;
 /** Halves of a sentence that stands in the list as a whole. */
 const HALF = /^(”|becomes the|but has not|is no longer|it needs$|they need$|moved to a|more example$|with “|yet\. )|“$|^(None with|Results for|Search for|Roblox lists this|The best|Your)$/;
 const list = [...found.keys()].filter((text) => !NOT_WORDS.test(text) && !HALF.test(text)).sort();

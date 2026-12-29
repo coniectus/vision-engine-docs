@@ -12,6 +12,7 @@ pub(crate) struct Catalog {
     pub docs: BTreeMap<(String, String), DocEntity>,
     links: BTreeMap<(String, String, String), Vec<String>>,
     pub index: Index,
+    names: std::sync::OnceLock<crate::explain::Names>,
 }
 fn samples(items: &[DocCodeSample]) -> Vec<Value> {
     items.iter().filter(|s|s.resolved&&!s.code.trim().is_empty()).map(|s|json!({"title":s.title,"description":s.description,"code":s.code,"language":"luau"})).collect()
@@ -202,6 +203,7 @@ impl Catalog {
                 .collect(),
             links: BTreeMap::new(),
             index: Index::default(),
+            names: Default::default(),
         };
         let mut types = HashMap::new();
         for n in c.enums.keys() {
@@ -258,6 +260,18 @@ impl Catalog {
             parent = next;
         }
         chain
+    }
+    /// A script of another page that uses this name, or null.
+    pub fn example(&self, name: &str, member: &str) -> Value {
+        let names = self.names.get_or_init(|| crate::explain::Names::new(self));
+        crate::example::find(self, names, name, member)
+    }
+    pub fn examples(&self, words: &str, limit: usize) -> Value {
+        crate::example::list(self, words, limit)
+    }
+    pub fn explain(&self, text: &str, side: &str) -> Result<Value, ApiError> {
+        let names = self.names.get_or_init(|| crate::explain::Names::new(self));
+        crate::explain::explain(self, names, text, side)
     }
     /// Whether an ordinary script cannot use what this reference names.
     pub fn restricted(&self, r: &Value) -> bool {
@@ -347,6 +361,37 @@ impl Catalog {
             .collect();
         Ok(json!({"items":items}))
     }
+    /// The members that the scripts of the documentation use most, and only when there are enough to choose from.
+    fn most_used(&self, name: &str) -> Vec<&str> {
+        type Used = HashMap<String, HashMap<String, usize>>;
+        static USED: std::sync::LazyLock<Used> = std::sync::LazyLock::new(|| {
+            serde_json::from_str(include_str!("used.json")).unwrap_or_default()
+        });
+        let mut all = Vec::new();
+        let mut members = 0;
+        // Every page would name the same members of the classes that all others are built on.
+        let chain = self.chain(name).into_iter();
+        for owner in chain.filter(|o| *o == name || !matches!(*o, "Instance" | "Object")) {
+            let used = USED.get(owner);
+            for m in &self.classes[owner].members {
+                if restricted(m) || m.caveats.is_deprecated() {
+                    continue;
+                }
+                members += 1;
+                if let Some(n) = used.and_then(|u| u.get(&m.name)) {
+                    // What the class itself brings says more about it.
+                    all.push((n * if owner == name { 3 } else { 1 }, m.name.as_str()))
+                }
+            }
+        }
+        all.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(b.1)));
+        all.dedup_by_key(|a| a.1);
+        all.truncate(6);
+        if all.len() < 3 || members < 10 {
+            return Vec::new();
+        }
+        all.into_iter().map(|(_, m)| m).collect()
+    }
     pub fn entry(&self, k: &str, name: &str) -> Value {
         let blank = DocEntity::default();
         let d = self.doc(k, name).or_else(|| {
@@ -406,6 +451,9 @@ impl Catalog {
             "deprecated":deprecated(tags,&d.deprecation_message),"tags":tags,"chain":chain,"children":children,"usedBy":used,"samples":samples(&d.samples),
             "media":crate::text::media(&d.description)});
         value["members"] = Value::Array(members);
+        if class.is_some() {
+            value["mostUsed"] = json!(self.most_used(name))
+        }
         if let Some(category) = class
             .and_then(|c| c.memory_category.as_ref())
             .or(d.memory_category.as_ref())

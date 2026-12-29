@@ -4701,7 +4701,7 @@ dependencies = [
 
 [[package]]
 name = "vw-docs"
-version = "0.9.3"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -4711,10 +4711,11 @@ dependencies = [
 
 [[package]]
 name = "vw-docs-core"
-version = "0.9.3"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
+ "cc",
  "flate2",
  "regex",
  "reqwest 0.12.28",
@@ -4729,9 +4730,10 @@ dependencies = [
 
 [[package]]
 name = "vw-docs-viewer"
-version = "0.9.3"
+version = "0.10.0"
 dependencies = [
  "gio",
+ "gtk",
  "libappindicator-sys",
  "open",
  "rfd",
@@ -4743,6 +4745,7 @@ dependencies = [
  "tauri-plugin-updater",
  "tauri-winrt-notification",
  "vw-docs-core",
+ "windows-sys 0.61.2",
  "winreg",
 ]
 

@@ -1,6 +1,7 @@
 //! Deterministic library exports shared by the viewer and CLI.
 mod files;
 mod model;
+mod starter;
 mod types;
 use crate::{api::ApiError, Store};
 use model::{Entry, Member, Selection};
@@ -31,7 +32,8 @@ fn formats() -> Value {
      {"id":"json","title":"JSON and schema","forWhom":"Tools that read engine data","files":["roblox.json","roblox.schema.json","README.md"],"needs":[]},
      {"id":"typescript","title":"TypeScript declarations","forWhom":"TypeScript and roblox-ts projects","files":["roblox.d.ts","README.md"],"needs":["TypeScript"]},
      {"id":"markdown","title":"Markdown reference","forWhom":"Readers and wiki authors","files":["index.md","One page per entry","README.md"],"needs":[]},
-     {"id":"vdp","title":"Vision Docs Package","forWhom":"Vision apps using the whole published library","files":["roblox-engine-api.vdp.json","roblox-engine-api.facts.json","latest.json","README.md"],"needs":["A finished package in pkg/published"]}
+     {"id":"vdp","title":"Vision Docs Package","forWhom":"Vision apps using the whole published library","files":["roblox-engine-api.vdp.json","roblox-engine-api.facts.json","latest.json","README.md"],"needs":["A finished package in pkg/published"]},
+     {"id":"app","title":"App for your game","forWhom":"A small web page on your computer to look after your own game","files":["app.mjs","page.html","blocks.json","README.md"],"needs":["Node 22"]}
     ]})
 }
 
@@ -580,6 +582,9 @@ fn instructions(format: &str, folder: &str) -> Value {
 }
 
 fn finish(format: &str, folder: &str, b: &mut Bundle) -> Value {
+    if format == "app" {
+        return starter::steps(folder);
+    }
     let steps = instructions(format, folder);
     let ver_line = if b.version == "unknown" {
         format!("{} entries", b.count)
@@ -612,6 +617,15 @@ pub fn call(store: &Store, name: &str, args: &Value) -> Result<Value, ApiError> 
         {
             list.retain(|f| f["id"] != "vdp")
         }
+        let blocks = starter::list(store)?;
+        if let Some(list) = all["formats"].as_array_mut() {
+            if blocks.is_empty() {
+                // They come with the web API, which older libraries do not have yet.
+                list.retain(|f| f["id"] != "app")
+            } else if let Some(app) = list.iter_mut().find(|f| f["id"] == "app") {
+                app["blocks"] = json!(blocks)
+            }
+        }
         return Ok(all);
     }
     if !matches!(name, "export.preview" | "export.write") {
@@ -625,6 +639,8 @@ pub fn call(store: &Store, name: &str, args: &Value) -> Result<Value, ApiError> 
     };
     let mut bundle = if format == "vdp" {
         files::package(store)?
+    } else if format == "app" {
+        starter::make(store, &args["scope"]["blocks"])?
     } else {
         let lib = model::load(store)?;
         render(format, &lib.select(&args["scope"])?)?

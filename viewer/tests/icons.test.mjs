@@ -3,8 +3,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { families, shapes, wearers } from "../src/icons/classIcons.ts";
-import { drawings } from "../src/icons/drawings.ts";
+import { families, wearers } from "../src/icons/classIcons.ts";
+import { drawings, glyphs, shapes } from "../src/icons/phosphor.ts";
 import { lookOf, shapeOf } from "../src/icons/pick.ts";
 
 const here = (path) => new URL(path, import.meta.url);
@@ -43,9 +43,9 @@ test("neighbours in a list differ in shape", () => {
 });
 
 test("no drawing is empty and every look can be drawn", () => {
-  for (const [name, [line, solid]] of Object.entries({ ...shapes, ...drawings })) {
-    assert.match(line || solid, /^M[-\d.]/, name);
-    assert.doesNotMatch(line + (solid ?? ""), /NaN|undefined/, name);
+  for (const [name, [outline, area]] of Object.entries({ ...shapes, ...drawings, ...glyphs })) {
+    assert.match(outline, /^M[-\d.]/, name);
+    assert.doesNotMatch(outline + (area ?? ""), /NaN|undefined/, name);
   }
   assert.deepEqual(Object.keys(drawings).filter((name) => shapes[name]), []);
   const source = readFileSync(here("../src/icons/pick.ts"), "utf8");
@@ -70,8 +70,19 @@ test("family colours stand out from the page in both themes", () => {
   }
 });
 
+test("two classes never share a picture by accident", () => {
+  assert.equal(new Set(Object.values(shapes).map((drawing) => drawing.join())).size, Object.keys(shapes).length);
+});
+
 /** The folder of the drawings, for computers that have it. */
 const source = process.env.CLASS_ICONS_SOURCE;
 test("the class icons are what their source gives", { skip: !source && "CLASS_ICONS_SOURCE is not set" }, () => {
   execFileSync(process.execPath, [fileURLToPath(here("../../tools/import-class-icons.cjs")), source, "--check"], { windowsHide: true });
+});
+
+test("every export format has a picture", () => {
+  const line = readFileSync(new URL("../src/Export.tsx", import.meta.url), "utf8").match(/const FORMATS[^\n]*/)[0];
+  const looks = [...line.matchAll(/: "([\w-]+ \w+)"/g)].map((m) => m[1]);
+  assert.ok(looks.length >= 5);
+  for (const look of looks) assert.ok(shapeOf(look), look);
 });

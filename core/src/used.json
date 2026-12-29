@@ -1,0 +1,887 @@
+{
+"Actor": {
+"BindToMessageParallel": 3
+},
+"AdService": {
+"CreateAdRewardFromDevProductId": 2,
+"GetAdAvailabilityNowAsync": 2,
+"GetCampaignEligibilityAsync": 2,
+"RegisterImpressionSource": 2,
+"ShowRewardedVideoAdAsync": 2
+},
+"AnalyticsService": {
+"LogOnboardingFunnelStepEvent": 4,
+"LogCustomEvent": 3,
+"LogJourneyEvent": 3,
+"LogEconomyEvent": 2,
+"LogFunnelStepEvent": 2
+},
+"Animation": {
+"AnimationId": 24
+},
+"AnimationController": {
+"AnimationPlayed": 2,
+"LoadAnimation": 2
+},
+"AnimationTrack": {
+"Play": 3
+},
+"Animator": {
+"LoadAnimation": 2
+},
+"AssetService": {
+"CreateEditableImage": 7,
+"GetBundleDetailsAsync": 3,
+"ComposeDecalAsync": 2,
+"CreateEditableImageAsync": 2,
+"CreateMeshPartAsync": 2
+},
+"Attachment": {
+"Position": 13
+},
+"AudioDeviceInput": {
+"Player": 2
+},
+"AudioPlayer": {
+"Play": 6,
+"Asset": 5,
+"Looping": 2
+},
+"AvatarCreationService": {
+"LoadGeneratedAvatarAsync": 2,
+"PromptCreateAvatarAssetAsync": 2
+},
+"AvatarEditorService": {
+"PromptAllowInventoryReadAccess": 3,
+"PromptAllowInventoryReadAccessCompleted": 3,
+"PromptCreateOutfitCompleted": 2
+},
+"BadgeService": {
+"GetBadgeInfoAsync": 3
+},
+"BasePart": {
+"Touched": 71,
+"Anchored": 61,
+"Size": 58,
+"Position": 56,
+"Color": 27,
+"BrickColor": 19,
+"CFrame": 18,
+"Material": 14,
+"Transparency": 12,
+"CanCollide": 11,
+"TouchEnded": 8,
+"TopSurface": 5,
+"AssemblyAngularVelocity": 3,
+"BottomSurface": 3,
+"ApplyImpulse": 2,
+"AssemblyLinearVelocity": 2,
+"Locked": 2
+},
+"Beam": {
+"Attachment0": 5,
+"Attachment1": 5,
+"Color": 3,
+"FaceCamera": 3,
+"Width0": 3,
+"Width1": 3,
+"Enabled": 2,
+"Segments": 2,
+"ZOffset": 2
+},
+"BillboardGui": {
+"Adornee": 3,
+"Size": 3,
+"AlwaysOnTop": 2
+},
+"BindableEvent": {
+"Event": 13,
+"Fire": 2
+},
+"BodyPartDescription": {
+"BodyPart": 2,
+"Instance": 2
+},
+"BoolValue": {
+"Value": 2
+},
+"BubbleChatMessageProperties": {
+"BackgroundColor3": 2,
+"FontFace": 2,
+"TextColor3": 2
+},
+"Camera": {
+"CFrame": 10,
+"ViewportPointToRay": 7,
+"CameraType": 2,
+"FieldOfView": 2
+},
+"CaptureService": {
+"PromptSaveCapturesToGallery": 2,
+"StartVideoCaptureAsync": 2,
+"TakeScreenshotCaptureAsync": 2
+},
+"ChangeHistoryService": {
+"FinishRecording": 2,
+"TryBeginRecording": 2
+},
+"Chat": {
+"Chat": 3,
+"SetBubbleChatSettings": 2
+},
+"ClickDetector": {
+"MouseClick": 10
+},
+"CollectionService": {
+"GetTagged": 12,
+"AddTag": 7,
+"GetInstanceAddedSignal": 7,
+"GetInstanceRemovedSignal": 5
+},
+"ConfigService": {
+"GetConfigAsync": 4,
+"GetConfigForPlayerAsync": 3
+},
+"ConfigSnapshot": {
+"GetValue": 7
+},
+"Constraint": {
+"Attachment0": 3,
+"Attachment1": 2
+},
+"ContentProvider": {
+"PreloadAsync": 5
+},
+"ContextActionService": {
+"BindAction": 10,
+"UnbindAction": 3
+},
+"DataModel": {
+"Workspace": 11,
+"Loaded": 5,
+"PlaceId": 5,
+"IsLoaded": 4,
+"PrivateServerId": 4,
+"BindToClose": 2,
+"GameId": 2,
+"GetObjects": 2,
+"PrivateServerOwnerId": 2
+},
+"DataModelMesh": {
+"Scale": 7,
+"Offset": 5
+},
+"DataStore": {
+"ListVersionsAsync": 2
+},
+"DataStoreService": {
+"GetDataStore": 35,
+"GetOrderedDataStore": 9,
+"GetGlobalDataStore": 3,
+"GetRequestBudgetForRequestType": 2
+},
+"DataStoreSetOptions": {
+"SetMetadata": 2
+},
+"Debris": {
+"AddItem": 5
+},
+"Decal": {
+"ColorMapContent": 7
+},
+"EditableImage": {
+"DrawRectangle": 2,
+"ReadPixelsBuffer": 2,
+"Size": 2
+},
+"ExperienceInviteOptions": {
+"InviteUser": 3,
+"LaunchData": 2,
+"PromptMessage": 2
+},
+"ExperienceNotificationService": {
+"CanPromptOptInAsync": 2,
+"OptInPromptClosed": 2,
+"PromptOptIn": 2
+},
+"Explosion": {
+"Position": 5,
+"DestroyJointRadiusPercent": 3,
+"BlastRadius": 2
+},
+"FaceInstance": {
+"Face": 4
+},
+"FileMesh": {
+"MeshId": 4,
+"TextureId": 4
+},
+"ForceField": {
+"Visible": 2
+},
+"GenerationService": {
+"GenerateModelAsync": 6,
+"GenerateMeshAsync": 2,
+"LoadGeneratedMeshAsync": 2
+},
+"GeometryService": {
+"FragmentAsync": 6,
+"GenerateFragmentSites": 6,
+"SubtractAsync": 5,
+"SweepPartAsync": 4,
+"UnionAsync": 4,
+"CalculateConstraintsToPreserve": 3
+},
+"GlobalDataStore": {
+"SetAsync": 19,
+"GetAsync": 13,
+"UpdateAsync": 5,
+"BatchGetAsync": 2,
+"RemoveAsync": 2
+},
+"GroupService": {
+"GetAlliesAsync": 2,
+"GetEnemiesAsync": 2,
+"GetGroupInfoAsync": 2
+},
+"GuiButton": {
+"Activated": 29,
+"MouseButton1Click": 2
+},
+"GuiObject": {
+"Size": 48,
+"Position": 22,
+"BackgroundColor3": 18,
+"BackgroundTransparency": 17,
+"AnchorPoint": 10,
+"BorderSizePixel": 9,
+"AutomaticSize": 8,
+"BorderColor3": 4,
+"InputBegan": 3,
+"LayoutOrder": 3,
+"MouseEnter": 3,
+"SizeConstraint": 3,
+"ClipsDescendants": 2,
+"InputEnded": 2,
+"MouseLeave": 2,
+"Visible": 2
+},
+"GuiService": {
+"InspectPlayerFromHumanoidDescription": 2,
+"InspectPlayerFromUserId": 2,
+"PreferredTransparency": 2,
+"SelectedObject": 2
+},
+"HapticEffect": {
+"Play": 4,
+"Type": 4,
+"Position": 2,
+"Radius": 2,
+"SetWaveformKeys": 2
+},
+"HttpService": {
+"GenerateGUID": 11,
+"GetSecret": 8,
+"JSONDecode": 7,
+"JSONEncode": 7,
+"RequestAsync": 7,
+"UrlEncode": 3,
+"GetAsync": 2
+},
+"Humanoid": {
+"Health": 23,
+"Died": 10,
+"HealthChanged": 6,
+"DisplayDistanceType": 4,
+"HealthDisplayDistance": 3,
+"HealthDisplayType": 3,
+"NameDisplayDistance": 3,
+"WalkSpeed": 3,
+"BreakJointsOnDeath": 2,
+"DisplayName": 2,
+"NameOcclusion": 2
+},
+"HumanoidDescription": {
+"HatAccessory": 5,
+"BodyTypeScale": 4,
+"ClimbAnimation": 4,
+"Face": 4,
+"GraphicTShirt": 4,
+"HeadColor": 4,
+"GetAccessories": 2,
+"SetAccessories": 2
+},
+"ImageLabel": {
+"Image": 7,
+"ImageTransparency": 2
+},
+"InputAction": {
+"Pressed": 2
+},
+"InputBinding": {
+"KeyCode": 2
+},
+"InputObject": {
+"KeyCode": 10,
+"Position": 9,
+"UserInputType": 7
+},
+"InsertService": {
+"LoadAsset": 6
+},
+"Instance": {
+"Parent": 626,
+"WaitForChild": 201,
+"Name": 177,
+"FindFirstChild": 82,
+"FindFirstChildWhichIsA": 51,
+"Destroy": 47,
+"GetChildren": 44,
+"FindFirstChildOfClass": 39,
+"SetAttribute": 33,
+"GetAttribute": 32,
+"Clone": 19,
+"GetFullName": 10,
+"GetDescendants": 9,
+"AncestryChanged": 7,
+"DescendantAdded": 5,
+"GetActor": 5,
+"IsDescendantOf": 5,
+"ChildAdded": 4,
+"Destroying": 4,
+"GetAttributeChangedSignal": 4,
+"ChildRemoved": 2,
+"ClearAllChildren": 2,
+"FindFirstAncestorWhichIsA": 2
+},
+"InstanceAdornment": {
+"Adornee": 4
+},
+"IntValue": {
+"Value": 13
+},
+"IntegrityService": {
+"EvaluatePlayerDeviceTrust": 4
+},
+"Keyframe": {
+"AddPose": 3,
+"AddMarker": 2
+},
+"KeyframeMarker": {
+"Value": 2
+},
+"KeyframeSequence": {
+"AddKeyframe": 2
+},
+"KeyframeSequenceProvider": {
+"RegisterKeyframeSequence": 2
+},
+"Light": {
+"Brightness": 2,
+"Color": 2
+},
+"LocalizationService": {
+"GetTranslatorForLocaleAsync": 8,
+"GetTranslatorForPlayerAsync": 6
+},
+"MarketplaceService": {
+"GetProductInfoAsync": 6,
+"GetUsersPriceLevelsAsync": 4,
+"PromptGamePassPurchaseFinished": 4,
+"UserOwnsGamePassAsync": 4,
+"BindReceiptHandler": 3,
+"GetProductInfo": 3,
+"GetUserSubscriptionStatusAsync": 3,
+"ProcessReceipt": 3,
+"PromptProductPurchase": 3,
+"RankProductsAsync": 3,
+"RecommendTopProductsAsync": 3,
+"GetRobloxSubscriptionDetailsAsync": 2,
+"PromptPremiumPurchase": 2,
+"PromptRobloxSubscriptionPurchase": 2,
+"PromptRobloxSubscriptionPurchaseFinished": 2,
+"PromptRobuxTransferAsync": 2,
+"PromptVIPServerPurchase": 2
+},
+"MatchmakingService": {
+"GetServerAttribute": 2,
+"InitializeServerAttributesForStudio": 2,
+"SetServerAttribute": 2
+},
+"MemoryStoreHashMap": {
+"SetAsync": 6,
+"ListItemsAsync": 3,
+"RemoveAsync": 3,
+"GetAsync": 2,
+"UpdateAsync": 2
+},
+"MemoryStoreQueue": {
+"AddAsync": 3,
+"ReadAsync": 2,
+"RemoveAsync": 2
+},
+"MemoryStoreService": {
+"GetHashMap": 12,
+"GetSortedMap": 12,
+"GetQueue": 6
+},
+"MemoryStoreSortedMap": {
+"SetAsync": 4,
+"UpdateAsync": 3,
+"GetRangeAsync": 2,
+"RemoveAsync": 2
+},
+"MeshPart": {
+"TextureContent": 2
+},
+"MessagingService": {
+"SubscribeAsync": 3
+},
+"Model": {
+"PrimaryPart": 6,
+"MoveTo": 2
+},
+"Mouse": {
+"Button1Down": 4,
+"Target": 4,
+"Hit": 3,
+"Move": 3,
+"X": 2,
+"Y": 2
+},
+"NumberValue": {
+"Value": 4,
+"Changed": 2
+},
+"Object": {
+"GetPropertyChangedSignal": 41,
+"Changed": 12,
+"ClassName": 4
+},
+"ObjectValue": {
+"Value": 2
+},
+"OrderedDataStore": {
+"GetSortedAsync": 3
+},
+"PVInstance": {
+"PivotTo": 7,
+"GetPivot": 5
+},
+"Pages": {
+"GetCurrentPage": 8,
+"AdvanceToNextPageAsync": 4,
+"IsFinished": 4
+},
+"Part": {
+"Shape": 7
+},
+"ParticleEmitter": {
+"Color": 7,
+"Enabled": 5,
+"Lifetime": 4,
+"Rate": 4,
+"Size": 4,
+"Speed": 4,
+"SpreadAngle": 4,
+"Transparency": 4,
+"Acceleration": 2,
+"EmissionDirection": 2,
+"RotSpeed": 2,
+"Texture": 2
+},
+"Path": {
+"ComputeAsync": 4,
+"Status": 4,
+"GetWaypoints": 3
+},
+"Path2D": {
+"GetPositionOnCurveArcLength": 2
+},
+"PathfindingService": {
+"CreatePath": 7
+},
+"Player": {
+"Character": 71,
+"CharacterAdded": 66,
+"UserId": 35,
+"GetMouse": 15,
+"WaitForDataReady": 7,
+"CharacterRemoving": 6,
+"GetJoinData": 5,
+"Team": 5,
+"CharacterAppearanceLoaded": 4,
+"MembershipType": 4,
+"PartyId": 4,
+"Chatted": 3,
+"HasRobloxSubscription": 3,
+"IsInGroupAsync": 3,
+"LoadCharacterAsync": 3,
+"TeamColor": 3,
+"User": 3,
+"CameraMaxZoomDistance": 2,
+"CameraMinZoomDistance": 2,
+"DeviceTrustLevel": 2,
+"DisplayName": 2,
+"FollowUserId": 2,
+"FrustumStreaming": 2,
+"LoadCharacterWithHumanoidDescription": 2,
+"Presence": 2,
+"RequestStreamAroundAsync": 2
+},
+"Players": {
+"LocalPlayer": 207,
+"PlayerAdded": 146,
+"GetPlayers": 42,
+"GetPlayerFromCharacter": 30,
+"GetPlayerByUserId": 18,
+"PlayerRemoving": 13,
+"CharacterAutoLoads": 6,
+"CreateHumanoidModelFromDescriptionAsync": 4,
+"GetNameFromUserIdAsync": 4,
+"GetUserIdFromNameAsync": 4,
+"GetUserThumbnailAsync": 3,
+"PlayerMembershipChanged": 3,
+"CreateHumanoidModelFromUserIdAsync": 2,
+"GetHumanoidDescriptionFromOutfitIdAsync": 2,
+"RespawnTime": 2,
+"UserSubscriptionStatusChanged": 2
+},
+"PointsService": {
+"AwardPoints": 2,
+"PointsAwarded": 2
+},
+"PolicyService": {
+"GetPolicyInfoForPlayerAsync": 2
+},
+"Pose": {
+"AddSubPose": 2
+},
+"ProximityPrompt": {
+"Triggered": 2
+},
+"ProximityPromptService": {
+"PromptButtonHoldBegan": 2,
+"PromptButtonHoldEnded": 2,
+"PromptTriggered": 2
+},
+"RayValue": {
+"Value": 2
+},
+"RecommendationService": {
+"GenerateItemListAsync": 2
+},
+"ReflectionService": {
+"GetMethodsOfClass": 2
+},
+"RemoteEvent": {
+"OnServerEvent": 36,
+"OnClientEvent": 14,
+"FireClient": 10,
+"FireServer": 5,
+"FireAllClients": 3
+},
+"RemoteFunction": {
+"InvokeServer": 2,
+"OnServerInvoke": 2
+},
+"ReplicatedFirst": {
+"RemoveDefaultLoadingScreen": 5
+},
+"RunService": {
+"BindToRenderStep": 9,
+"RenderStepped": 9,
+"BindToSimulation": 8,
+"Heartbeat": 8,
+"Stepped": 6,
+"IsStudio": 5,
+"IsServer": 4,
+"PostSimulation": 2,
+"PreSimulation": 2
+},
+"ScreenGui": {
+"IgnoreGuiInset": 5,
+"DisplayOrder": 4
+},
+"Script": {
+"Source": 4
+},
+"ScriptDocument": {
+"AddReadOnlyReasonsAsync": 2
+},
+"ScriptEditorService": {
+"GetScriptDocuments": 14,
+"FindScriptDocument": 4,
+"OpenScriptDocumentAsync": 4,
+"DeregisterAutocompleteCallback": 2
+},
+"Selection": {
+"Get": 9,
+"SelectionChanged": 2,
+"Set": 2
+},
+"SerializationService": {
+"SerializeValue": 2
+},
+"ServiceProvider": {
+"GetService": 1294
+},
+"SocialService": {
+"CanSendGameInviteAsync": 4,
+"PromptGameInvite": 4,
+"GetPlayersByPartyId": 2,
+"PromptFeedbackSubmissionAsync": 2,
+"PromptRsvpToEventAsync": 2
+},
+"Sound": {
+"SoundId": 17,
+"Play": 11,
+"Looped": 8,
+"TimePosition": 5,
+"Stop": 3,
+"IsLoaded": 2,
+"IsPlaying": 2,
+"Loaded": 2,
+"Pause": 2,
+"PlaybackSpeed": 2,
+"Playing": 2
+},
+"SpawnLocation": {
+"Neutral": 3
+},
+"SpecialMesh": {
+"MeshType": 3
+},
+"StarterGui": {
+"SetCoreGuiEnabled": 7,
+"SetCore": 2
+},
+"Status": {
+"Confusion": 2,
+"Poison": 2
+},
+"StringValue": {
+"Value": 3
+},
+"StudioActionOverride": {
+"Triggered": 6
+},
+"StyleDerive": {
+"StyleSheet": 3
+},
+"StyleLink": {
+"StyleSheet": 8
+},
+"StyleQuery": {
+"SetConditions": 2
+},
+"StyleRule": {
+"Selector": 22,
+"SetProperties": 16,
+"SetProperty": 11
+},
+"Team": {
+"AutoAssignable": 3,
+"GetPlayers": 3,
+"TeamColor": 3,
+"PlayerAdded": 2,
+"PlayerRemoved": 2
+},
+"Teams": {
+"GetTeams": 3
+},
+"TeleportOptions": {
+"ReservedServerId": 9,
+"VipServerId": 4,
+"SetTeleportData": 2
+},
+"TeleportService": {
+"TeleportAsync": 14,
+"Teleport": 3,
+"SetTeleportGui": 2
+},
+"Terrain": {
+"CreateVoxelBuffer_beta": 6,
+"SetMaterialSlot": 5,
+"GetMaterialColor": 3,
+"CopyRegion": 2,
+"GetMaterialSlot": 2,
+"PasteRegion": 2
+},
+"TextBox": {
+"FocusLost": 8,
+"Focused": 4
+},
+"TextButton": {
+"Text": 16,
+"TextColor3": 2,
+"TextSize": 2
+},
+"TextChannel": {
+"AddUserAsync": 2,
+"DisplaySystemMessage": 2
+},
+"TextChannelWindow": {
+"Target": 3
+},
+"TextChatMessage": {
+"TextSource": 8,
+"Text": 2
+},
+"TextChatMessageProperties": {
+"PrefixText": 2
+},
+"TextChatService": {
+"OnChatWindowAdded": 5,
+"DisplayBubble": 2,
+"GetChatGroupsAsync": 2,
+"OnBubbleAdded": 2,
+"OnIncomingMessage": 2
+},
+"TextLabel": {
+"Text": 21,
+"TextSize": 11,
+"Font": 9,
+"TextColor3": 9,
+"TextXAlignment": 6,
+"FontFace": 5,
+"TextTransparency": 2
+},
+"TextService": {
+"FilterStringAsync": 4,
+"GetTextSize": 2
+},
+"TextSource": {
+"UserId": 6
+},
+"Tool": {
+"Equipped": 11,
+"Unequipped": 7,
+"RequiresHandle": 5,
+"Activated": 4,
+"Deactivated": 2
+},
+"Trail": {
+"Attachment0": 4,
+"Attachment1": 4
+},
+"TriangleMeshPart": {
+"MeshSize": 2
+},
+"TweenBase": {
+"Play": 46,
+"Completed": 11,
+"Cancel": 3
+},
+"TweenService": {
+"Create": 38
+},
+"UICorner": {
+"CornerRadius": 3
+},
+"UIDragDetector": {
+"DragStart": 5,
+"DragEnd": 3,
+"DragStyle": 3,
+"BoundingUI": 2,
+"DragContinue": 2,
+"DragRelativity": 2,
+"ResponseStyle": 2
+},
+"UIGradient": {
+"Color": 3,
+"Rotation": 2
+},
+"UIGridStyleLayout": {
+"FillDirection": 2,
+"SortOrder": 2
+},
+"UIListLayout": {
+"Padding": 2
+},
+"UIPadding": {
+"PaddingRight": 2
+},
+"UIScale": {
+"Scale": 2
+},
+"UIStroke": {
+"Thickness": 3,
+"Color": 2
+},
+"UserInputService": {
+"InputBegan": 10,
+"AccelerometerEnabled": 3,
+"GetImageForKeyCode": 3,
+"GetMouseLocation": 3,
+"DeviceGravityChanged": 2,
+"GamepadSupports": 2,
+"GetDeviceRotation": 2,
+"GetLastInputType": 2,
+"GetStringForKeyCode": 2,
+"GyroscopeEnabled": 2,
+"InputEnded": 2,
+"MouseBehavior": 2,
+"MouseIcon": 2,
+"TouchEnabled": 2
+},
+"VRService": {
+"GetUserCFrame": 4,
+"VREnabled": 3,
+"UserCFrameChanged": 2
+},
+"Vector3Value": {
+"Value": 2
+},
+"VideoFrame": {
+"IsLoaded": 2,
+"Looped": 2,
+"Play": 2,
+"Video": 2
+},
+"VideoPlayer": {
+"Play": 2,
+"VideoContent": 2
+},
+"ViewportFrame": {
+"CurrentCamera": 2
+},
+"VoiceChatInternal": {
+"StateChanged": 3
+},
+"VoiceChatService": {
+"GetChatGroupsAsync": 2,
+"IsVoiceEnabledForUserIdAsync": 2
+},
+"VoxelBuffer": {
+"WriteVoxels": 4
+},
+"WebStreamClient": {
+"Closed": 2,
+"MessageReceived": 2
+},
+"WeldConstraint": {
+"Part0": 4,
+"Part1": 4
+},
+"Wire": {
+"SourceInstance": 13,
+"TargetInstance": 13,
+"TargetName": 2
+},
+"Workspace": {
+"CurrentCamera": 28,
+"Terrain": 23,
+"Gravity": 4,
+"DistributedGameTime": 2
+},
+"WorldRoot": {
+"Raycast": 18,
+"RegisterCollisionGroup": 6,
+"CollisionGroupSetCollidable": 5,
+"CollisionGroupsAreCollidable": 2
+},
+"WrapDeformer": {
+"SetCageMeshContent": 2
+}
+}

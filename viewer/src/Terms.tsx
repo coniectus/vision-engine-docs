@@ -4,7 +4,7 @@ import type { Toast } from "./store";
 import { Icon } from "./ui";
 
 /** Raise it when a line below changes its meaning. Everyone is asked again then. */
-export const TERMS = 1;
+export const TERMS = 2;
 
 const LOOKS = "It looks for a new version of itself on GitHub and installs one only when you say so.";
 /** A .deb package never looks by itself. */
@@ -14,6 +14,7 @@ const lines = (manual: boolean) => [
   "Roblox did not make or approve this app. The documentation belongs to Roblox and its authors.",
   "It gets the documentation from Roblox and GitHub, and a language from Mozilla when you ask for one.",
   manual ? MANUAL : LOOKS,
+  "Scripts and pictures that you give it are only read on this computer. They are never sent and never saved.",
   linux ? "It uses your system language. What you type and read stays on this computer." : "It reads the language of Windows to choose its own. What you type and read stays on this computer.",
 ];
 

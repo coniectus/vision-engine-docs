@@ -1,8 +1,9 @@
 import { desktop, host, linux, message } from "./api";
 import { libraryFolder } from "./platform";
 import { bytes, stamp } from "./logic";
+import { HudSettings } from "./HudSettings";
 import { mediaSettings, type MediaSettings } from "./media";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppVersion } from "./AppVersion";
 import { LanguageSettings } from "./language/LanguageSettings";
 import { Button, Icon, IconButton, Segments, Switch, Waiting, useData, useUI } from "./ui";
@@ -18,8 +19,38 @@ const MEDIA: [keyof MediaSettings, string, string?][] = [
   ["youtube", "YouTube videos", "Plays from YouTube, so Google can see your IP address."],
 ];
 
+/** The parts of the page that a message can lead to, as `route.open` names them. */
+const PARTS: Record<string, string> = { app: '[data-ui="app-version"]', tray: '[data-ui="tray-settings"]' };
+
+/** Brings the named part into view and keeps it there while the parts above it still load, until the reader moves. */
+function useLeadTo(open: string[] | undefined, done: () => void) {
+  const page = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const part = open?.map((it) => PARTS[it]).find(Boolean);
+    const box = page.current;
+    if (!part || !box) return;
+    const watch = new ResizeObserver(() => box.querySelector(part)?.scrollIntoView({ block: "center" }));
+    const moves = ["wheel", "pointerdown", "keydown", "touchstart"];
+    const leave = () => {
+      stop();
+      done();
+    };
+    const stop = () => {
+      watch.disconnect();
+      clearTimeout(timer);
+      for (const move of moves) removeEventListener(move, leave, true);
+    };
+    const timer = setTimeout(leave, 5000);
+    watch.observe(box);
+    for (const move of moves) addEventListener(move, leave, { capture: true, passive: true });
+    return stop;
+  }, [open]);
+  return page;
+}
+
 export function SettingsPage({ inspect, toggleInspect }: { inspect: boolean; toggleInspect: () => void }) {
-  const { settings: s, save, status, store, copy, toast } = useUI();
+  const { settings: s, save, status, store, copy, toast, route, patch } = useUI();
+  const page = useLeadTo(route.open, () => patch({ open: undefined }));
   const history = useData("update.history", {});
   const media = mediaSettings(s.media);
   const [path, setPath] = useState("");
@@ -31,7 +62,7 @@ export function SettingsPage({ inspect, toggleInspect }: { inspect: boolean; tog
   }, []);
   const at = SCALES.reduce((best, v, i) => (Math.abs(v - s.textScale) < Math.abs(SCALES[best] - s.textScale) ? i : best), 0);
   return (
-    <div className="settings">
+    <div className="settings" ref={page}>
       <div className="page-head"><h1>Settings</h1></div>
       <section aria-label="Appearance">
         <h2>Appearance</h2>
@@ -50,6 +81,7 @@ export function SettingsPage({ inspect, toggleInspect }: { inspect: boolean; tog
         <Switch id="showHidden" label="Show deprecated and internal" on={s.showHidden} set={(showHidden) => save({ showHidden })} />
       </section>
       <LanguageSettings />
+      {desktop && !linux && <HudSettings />}
       <section aria-label="Media">
         <h2>Media</h2>
         <Switch id="media-show" label="Show media from Roblox" note="Loads from Roblox's servers while you read, so it needs internet and Roblox can see your IP address." on={media.show} set={(show) => save({ media: { ...media, show } })} />
@@ -58,7 +90,7 @@ export function SettingsPage({ inspect, toggleInspect }: { inspect: boolean; tog
         </div>
         <Switch id="keepPlaying" label="Keep playing in a small window" note="When you go to another page. Otherwise it stops." on={s.seen.keepPlaying !== false} set={(keepPlaying) => save({ seen: { ...s.seen, keepPlaying } })} />
       </section>
-      <section aria-label={updates}>
+      <section aria-label={updates} data-ui="tray-settings">
         <h2>{updates}</h2>
         <Switch id="updateOnOpen" label="Update when the app opens" on={s.updateOnOpen} set={(updateOnOpen) => save({ updateOnOpen })} />
         {tray && <Switch id="keepInTray" label="Stay in the tray when the window closes" on={s.keepInTray} set={(keepInTray) => save({ keepInTray })} />}

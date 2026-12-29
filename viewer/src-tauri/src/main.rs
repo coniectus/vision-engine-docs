@@ -1,5 +1,11 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+#[cfg(windows)]
+mod hud;
+#[cfg(target_os = "linux")]
+mod pasted;
+#[cfg(windows)]
+mod screen;
 mod tray;
 mod updates;
 
@@ -29,6 +35,14 @@ struct State {
     keep: AtomicBool,
     notifications: AtomicBool,
     seen: AtomicBool,
+    /// Whether the key of the small box is held.
+    #[cfg(windows)]
+    hud: AtomicBool,
+    /// Whether the key that reads from the screen is held, and the picture until the window takes it.
+    #[cfg(windows)]
+    screen: AtomicBool,
+    #[cfg(windows)]
+    shot: Mutex<Option<Vec<u8>>>,
     texts: Mutex<HashMap<String, String>>,
 }
 #[derive(Default)]
@@ -54,6 +68,8 @@ impl State {
         }
         let api = Arc::new(Api::open(db_path())?);
         *slot = Some(api.clone());
+        let early = api.clone();
+        std::thread::spawn(move || early.warm());
         Ok(api)
     }
     fn preferences(&self, settings: &Value) {
@@ -64,9 +80,25 @@ impl State {
         if settings["seen"]["tray"] == true {
             self.seen.store(true, Ordering::Release)
         }
+        #[cfg(windows)]
+        {
+            self.hud.store(hud::apply(settings), Ordering::Release);
+            self.screen
+                .store(screen::apply(settings), Ordering::Release)
+        }
     }
 }
 struct InFlight(Arc<State>);
+impl InFlight {
+    fn new(state: &Arc<State>) -> Result<Self, ApiError> {
+        let mut lifecycle = state.lifecycle.lock().unwrap_or_else(|e| e.into_inner());
+        if lifecycle.quitting {
+            return Err(ApiError::new("quit", "The library is closing."));
+        }
+        lifecycle.calls += 1;
+        Ok(Self(state.clone()))
+    }
+}
 impl Drop for InFlight {
     fn drop(&mut self) {
         self.0
@@ -84,14 +116,7 @@ async fn call(
     progress: Channel<Value>,
 ) -> Result<Value, ApiError> {
     let state = state.inner().clone();
-    {
-        let mut lifecycle = state.lifecycle.lock().unwrap_or_else(|e| e.into_inner());
-        if lifecycle.quitting {
-            return Err(ApiError::new("quit", "The library is closing."));
-        }
-        lifecycle.calls += 1;
-    }
-    let guard = InFlight(state.clone());
+    let guard = InFlight::new(&state)?;
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = guard;
         let api = state.api()?;
@@ -110,6 +135,69 @@ async fn call(
             "The library stopped. Reopen the app and try again.",
         )
     })?
+}
+/// Whether the key of the small box works. Another program may have it.
+#[tauri::command]
+fn hud_ready(state: tauri::State<'_, Arc<State>>) -> bool {
+    #[cfg(windows)]
+    return state.hud.load(Ordering::Acquire);
+    #[cfg(not(windows))]
+    {
+        let _ = state;
+        false
+    }
+}
+#[tauri::command]
+fn hud_show() {
+    #[cfg(windows)]
+    hud::show()
+}
+/// Whether the key that reads from the screen works.
+#[tauri::command]
+fn screen_ready(state: tauri::State<'_, Arc<State>>) -> bool {
+    #[cfg(windows)]
+    return state.screen.load(Ordering::Acquire);
+    #[cfg(not(windows))]
+    {
+        let _ = state;
+        false
+    }
+}
+#[tauri::command]
+fn screen_pick() {
+    #[cfg(windows)]
+    screen::pick()
+}
+/// Gives the picture away, so that it is only once in memory. Empty when there is none.
+#[tauri::command]
+fn screen_take(state: tauri::State<'_, Arc<State>>) -> tauri::ipc::Response {
+    #[cfg(windows)]
+    let shot = state.shot.lock().unwrap_or_else(|e| e.into_inner()).take();
+    #[cfg(not(windows))]
+    let shot = {
+        let _ = state;
+        None::<Vec<u8>>
+    };
+    tauri::ipc::Response::new(shot.unwrap_or_default())
+}
+/// The picture that was just pasted, where the web view keeps it to itself. Only asked for when the user pastes.
+#[tauri::command]
+fn pasted_picture() -> tauri::ipc::Response {
+    #[cfg(target_os = "linux")]
+    return tauri::ipc::Response::new(pasted::picture().unwrap_or_default());
+    #[cfg(not(target_os = "linux"))]
+    tauri::ipc::Response::new(Vec::new())
+}
+/// False when it could not be copied.
+#[tauri::command]
+fn screen_copy(text: String) -> bool {
+    #[cfg(windows)]
+    return screen::copy(&text);
+    #[cfg(not(windows))]
+    {
+        let _ = text;
+        false
+    }
 }
 #[tauri::command]
 fn data_path() -> PathBuf {
@@ -261,7 +349,7 @@ fn notify(app: AppHandle, body: String, action: String) -> Result<(), String> {
             return Ok(());
         }
     }
-    if !matches!(action.as_str(), "news" | "panel" | "settings") {
+    if !matches!(action.as_str(), "news" | "panel" | "app") {
         return Err("Unsupported notification target.".into());
     }
     notification(&app, &body, &action)
@@ -276,7 +364,7 @@ fn hide(app: &AppHandle) {
         tray::watch_hidden(window);
         let state = app.state::<Arc<State>>();
         if state.notifications.load(Ordering::Acquire) && !state.seen.swap(true, Ordering::AcqRel) {
-            if notification(app, &state.say(STILL_HERE), "settings").is_ok() {
+            if notification(app, &state.say(STILL_HERE), "tray").is_ok() {
                 dispatch(app, "seen-tray");
             } else {
                 state.seen.store(false, Ordering::Release)
@@ -404,7 +492,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             #[cfg(not(target_os = "linux"))]
             create_tray(app)?;
             #[cfg(windows)]
-            register(&app.config().identifier);
+            {
+                register(&app.config().identifier);
+                hud::start(app.handle());
+                screen::start(app.handle())
+            }
             // The window waits for its first picture. If none comes, an empty window still says more than no window.
             let handle = app.handle().clone();
             std::thread::spawn(move || {
@@ -431,6 +523,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .invoke_handler(tauri::generate_handler![
             call,
             painted,
+            hud_ready,
+            hud_show,
+            screen_ready,
+            screen_pick,
+            screen_take,
+            pasted_picture,
+            screen_copy,
             data_path,
             pick_folder,
             open_folder,

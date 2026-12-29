@@ -262,6 +262,11 @@ fn inspect(path: &Path, world: &World) -> Result<Parts, String> {
             if one("SELECT count(*)||'' FROM doc_entries") != Some(doc_count(r).to_string()) {
                 return Err("texts are missing".into());
             }
+            if list("SELECT json_extract(data,'$.title') FROM web_actions")
+                != [mark.clone(), mark.clone()]
+            {
+                return Err(format!("web actions are not those of revision {r}"));
+            }
             for samples in list("SELECT code_samples FROM doc_entries UNION ALL SELECT code_samples FROM doc_members") {
                 for s in serde_json::from_str::<Vec<Value>>(&samples).unwrap() {
                     let id = s["id"].as_str().unwrap();
@@ -323,7 +328,7 @@ fn inspect(path: &Path, world: &World) -> Result<Parts, String> {
     .unwrap()
     .parse::<usize>()
     .unwrap();
-    if undo > 3 || copies != undo * 12 {
+    if undo > 3 || copies != undo * 13 {
         return Err(format!(
             "{undo} updates can be undone, {copies} copied tables"
         ));
@@ -345,6 +350,7 @@ fn content_of(path: &Path) -> String {
         "doc_paths",
         "release_pages",
         "changes",
+        "web_actions",
     ] {
         let mut stmt = db
             .prepare(&format!("SELECT * FROM {table} ORDER BY 1"))

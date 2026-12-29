@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { host, message, type Entry, type Kind, type Member, type Ref, type Sample } from "./api";
-import { amount, groupMembers, idOf, lockOf, sentence, snippet, symbolOf, type Group } from "./logic";
+import { amount, groupMembers, idOf, lockOf, sentence, snippet, symbolOf, title, type Group } from "./logic";
 import { plain } from "./markdown";
 import { counted, mediaIn } from "./media";
 import { MediaItem, MediaLine, OnceProvider } from "./Stage";
@@ -44,7 +44,7 @@ export function EntryPage() {
 }
 
 function Loaded({ entry }: { entry: Entry }) {
-  const { route, patch, go, copy, togglePin, isPinned, toast } = useUI();
+  const { route, patch, go, open, copy, togglePin, isPinned, toast } = useUI();
   const self: Ref = { kind: entry.kind, name: entry.name };
   const guide = entry.kind === "guide";
   const first = sentence(entry.summary || (guide ? "" : entry.description));
@@ -70,7 +70,7 @@ function Loaded({ entry }: { entry: Entry }) {
           {entry.kind === "class" && (
             <Segments label="View" id="view" value={route.map ? "map" : "reference"} options={[["reference", "Members"], ["map", "Map"]]} pick={(v) => patch({ map: v === "map" })} />
           )}
-          <IconButton id="pin" icon={pinned ? "pinned" : "pin"} label={pinned ? "Unpin" : "Pin"} on={pinned} act={() => togglePin(self)} />
+          <IconButton id="pin" icon="pin" label={pinned ? "Unpin" : "Pin"} on={pinned} act={() => togglePin(self)} />
           <IconButton id="copy-symbol" icon="copy" label={`Copy ${guide ? "title" : symbolOf(self)}`} act={() => copy(guide ? entry.name : symbolOf(self))} />
           {!guide && <IconButton id="export-entry" icon="export" label="Export this" act={() => go({ page: "export", roots: [self] })} />}
           <IconButton id="open-source" icon="link" label="Open on create.roblox.com" act={() => host.link(entry.url).catch((e) => toast({ text: message(e), tone: "bad" }))} />
@@ -85,7 +85,14 @@ function Loaded({ entry }: { entry: Entry }) {
           <MediaLine texts={texts} then={openRest} />
           {first && <p className="lead" translate="no"><Inline text={sentenceSource(entry.summary, first) || first} base={entry.url} /></p>}
           {rest && <Fold name="about" label={<>More about it{inRest && <span className="muted">{inRest}</span>}</>}><Prose text={rest} base={entry.url} /></Fold>}
+          {!!entry.mostUsed?.length && (
+            <p className="most-used" data-ui="most-used">
+              <span className="muted">Most used</span>
+              {entry.mostUsed.map((m) => <button type="button" className="link" key={m} data-ui="doc-link" data-ref={JSON.stringify({ kind: "class", name: entry.name, member: m })} translate="no" onClick={() => open({ kind: "class", name: entry.name, member: m })}>{m}</button>)}
+            </p>
+          )}
           <Samples list={own} name="entry" />
+          {!guide && !own.length && <Borrowed name={entry.name} />}
           {entry.interactive && <p className="muted" data-ui="interactive">This page is interactive. <button type="button" className="link web" data-ui="web-link" onClick={() => host.link(entry.url).catch((e) => toast({ text: message(e), tone: "bad" }))}>Open it on create.roblox.com</button>.</p>}
           {guide && <Prose text={entry.body ?? entry.description} base={entry.url} />}
           {!guide && <Members entry={entry} />}
@@ -111,16 +118,37 @@ function Deprecated({ text }: { text: string }) {
 
 function Samples({ list, name }: { list: Sample[]; name: string }) {
   if (!list.length) return null;
-  const draw = (s: Sample, i: number) => (
-    <div key={i}>
-      <Code text={s.code} title={s.title || "Example"} language={s.language} />
-      {s.description && <p className="muted small" translate="no"><Inline text={sentence(s.description)} /></p>}
-    </div>
-  );
+  const draw = (s: Sample, i: number) => {
+    const says = s.description && <p className="muted small" translate="no"><Inline text={sentence(s.description)} /></p>;
+    // "The script below" has to stand above it.
+    const above = /\b(below|following)\b/i.test(sentence(s.description));
+    return (
+      <div key={i}>
+        {above && says}
+        <Code text={s.code} title={s.title || "Example"} language={s.language} />
+        {!above && says}
+      </div>
+    );
+  };
   return (
     <section className="samples" aria-label="Examples">
       {draw(list[0], 0)}
       {list.length > 1 && <Fold name={`samples:${name}`} ui="more-examples" label={amount(list.length - 1, "more example")}>{list.slice(1).map(draw)}</Fold>}
+    </section>
+  );
+}
+
+/** A page without an example shows one of another page that uses it, and says whose it is. */
+function Borrowed({ name, member }: { name: string; member?: string }) {
+  const { open } = useUI();
+  const found = useData("example", { name, member }).data;
+  if (!found) return null;
+  return (
+    <section className="samples" aria-label="Examples" data-ui="borrowed">
+      <div>
+        <Code text={found.code} title={found.title || "Example"} language={found.language} />
+        <p className="muted small">Example from <button type="button" className="link" data-ui="doc-link" onClick={() => open(found.from)}><Words text={title(found.from)} /></button></p>
+      </div>
     </section>
   );
 }
@@ -285,6 +313,7 @@ function MemberDetail({ m, entry }: { m: Member; entry: Entry }) {
       {m.deprecated && <Deprecated text={m.deprecated} />}
       <MediaLine texts={[m.description || m.summary, ...m.params.map((p) => p.summary), ...m.returns.map((r) => r.summary)]} />
       <Samples list={m.samples} name={m.name} />
+      {!m.samples.length && <Borrowed name={m.from || entry.name} member={m.name} />}
       {((plain(m.description) || plain(m.summary)) !== shown || mediaIn([m.description || m.summary]).length > 0) && <Prose text={m.description || m.summary} base={entry.url} />}
       {(m.params.some((p) => p.summary) || m.returns.some((r) => r.summary)) && (
         <dl className="values">

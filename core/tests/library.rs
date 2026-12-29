@@ -435,3 +435,22 @@ fn a_sound_comes_only_when_it_is_wanted_and_is_one() {
     large[..4].copy_from_slice(b"OggS");
     assert_eq!(code(&with(&large).0, URL), "size");
 }
+#[test]
+fn an_update_from_before_the_web_list_can_be_undone() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("a.sqlite");
+    let (api, world) = filled(&path);
+    world.now.lock().unwrap().docs = 4;
+    let id = call(&api, "update.run", json!({}))["undo"].take();
+    let copy = format!("undo_{}_web_actions", id.as_str().unwrap());
+    let db = Connection::open(&path).unwrap();
+    db.execute_batch(&format!("DROP TABLE {copy}")).unwrap();
+    let list = || call(&api, "web.list", json!({}))["items"].take();
+    let before = list();
+    assert_eq!(before.as_array().unwrap().len(), 2);
+    let entry = call(&api, "web.entry", json!({"id": before[0]["id"]}));
+    assert_eq!(entry["address"], "apis.example/v1/rooms");
+    call(&api, "update.undo", json!({ "id": id }));
+    // The older copy had no list, so the newest one stays.
+    assert_eq!(list(), before);
+}

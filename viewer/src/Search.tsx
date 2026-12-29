@@ -3,10 +3,11 @@ import { say } from "./language/interface";
 import { locale } from "./language/locale";
 import { useEnglish } from "./language/translator";
 import { Words } from "./language/Words";
-import type { Hit, Kind, Member, Ref } from "./api";
+import type { Hit, Kind, Member, Ref, WebItem } from "./api";
 import { asRef, brief, idOf, KINDS, stamp, symbolOf, title } from "./logic";
 import { KIND_WORD } from "./Entry";
 import { kinds } from "./api";
+import { asksForWeb, findWeb } from "./webcode";
 import { Icon, KindIcon, useData, useUI, Waiting, type Glyph } from "./ui";
 
 export interface Command {
@@ -24,10 +25,13 @@ export interface Option {
   ref?: Ref;
   hit?: Hit;
   command?: Command;
+  web?: WebItem;
   note?: string;
 }
 
 const LIMIT = 60;
+/** With so few results there is room for addresses of the web API below them. */
+const FEW = 12;
 
 type Answer = { total: number; hits: Hit[] };
 /** Names that were typed come first, then what the English words found. */
@@ -51,14 +55,25 @@ export function useOptions(query: string, commands: Command[]) {
   const { english, asking } = useEnglish(searching ? q : "");
   const other = useData("search", { q: english, hidden: settings.showHidden, limit: LIMIT }, { enabled: searching && !!english, keep: true });
   const read = english && other.data ? { ...own, data: own.data && merged(own.data, other.data), loading: own.loading || other.loading } : { ...own, loading: own.loading || (!own.data?.hits.length && (asking || other.loading)) };
+  const asked = searching && (asksForWeb(q) || asksForWeb(english ?? ""));
+  const few = searching && q.length > 3 && !read.loading && (read.data?.hits.length ?? 99) <= FEW;
+  const web = useData("web.list", {}, { enabled: asked || few, keep: true });
   const options: Option[] = [];
+  const addresses = (limit: number) => {
+    for (const it of findWeb(web.data?.items ?? [], english || q, limit)) options.push({ key: `w${it.id}`, ui: "web-result", group: "Web API", web: it, command: { id: it.id, label: it.title, act: () => go({ page: "library", web: it.id }) } });
+  };
   const offer = (list: Command[], group: string) => list.forEach((command) => options.push({ key: command.id, ui: "command", group, command }));
 
   if (commanding) {
     const needle = q.slice(1).trim().toLowerCase();
     offer(commands.filter((c) => needle.split(/\s+/).every((w) => `${c.label} ${say(c.label)}`.toLowerCase().includes(w))), "Commands");
   } else if (searching) {
+    if (asked) {
+      addresses(5);
+      options.push({ key: "web", ui: "web-all", group: "Web API", command: { id: "web", label: "All addresses of the web API", icon: "library", act: () => go({ page: "library", web: "" }) } });
+    }
     for (const hit of read.data?.hits ?? []) options.push({ key: `${hit.kind}:${hit.owner}:${hit.name}:${hit.signature}`, ui: "result", group: "", ref: asRef(hit), hit });
+    if (few && !asked) addresses(4);
     if (q.length >= 3 && !read.loading) offer(commands.filter((c) => `${c.label} ${say(c.label)}`.toLowerCase().split(" ").some((w) => w.startsWith(q.toLowerCase()))).slice(0, 3), "Commands");
   } else {
     for (const ref of settings.pinned) options.push({ key: `p${idOf(ref)}`, ui: "pinned", group: "Pinned", ref });
@@ -107,7 +122,7 @@ export function SearchPage({ list, choose, line }: { list: ReturnType<typeof use
         </h1>
       )}
       {searching && !read.data && <Waiting of={read} />}
-      {searching && read.data && !read.data.hits.length && !read.loading && (
+      {searching && read.data && !read.data.hits.length && !read.loading && !options.some((o) => o.web) && (
         <div className="empty" data-ui="no-results">
           <p>Nothing is called “{q}”.</p>
           <Suggest q={q} />
@@ -118,7 +133,7 @@ export function SearchPage({ list, choose, line }: { list: ReturnType<typeof use
           <div key={group} role="group" aria-label={group || undefined} className="rows">
             {group && <h2 aria-hidden="true">{group}</h2>}
             {options.map((o, i) => o.group === group && (
-              <button type="button" role="option" tabIndex={-1} className="row" id={`option-${i}`} key={o.key} data-ui={o.ui} data-name={o.ref ? title(o.ref) : o.command?.id} data-kind={o.hit?.kind ?? o.ref?.kind} data-ref={o.ref ? JSON.stringify(o.ref) : undefined} aria-selected={i === active} onClick={() => choose(o)}>
+              <button type="button" role="option" tabIndex={-1} className={o.web ? "row web" : "row"} id={`option-${i}`} key={o.key} data-ui={o.ui} data-name={o.ref ? title(o.ref) : o.command?.id} data-kind={o.hit?.kind ?? o.ref?.kind} data-ref={o.ref ? JSON.stringify(o.ref) : undefined} aria-selected={i === active} onClick={() => choose(o)}>
                 <Row option={o} q={q} />
               </button>
             ))}
@@ -131,7 +146,15 @@ export function SearchPage({ list, choose, line }: { list: ReturnType<typeof use
   );
 }
 
-function Row({ option: { ref, hit, command, note }, q }: { option: Option; q: string }) {
+function Row({ option: { ref, hit, command, note, web }, q }: { option: Option; q: string }) {
+  if (web)
+    return (
+      <>
+        <span className="method" data-method={web.method} translate="no">{web.method}</span>
+        <span className="web-name"><b><Words text={web.title} /></b><span className="address" translate="no">{web.address}</span></span>
+        <span className="marks">{web.deprecated && <span className="flagged">Deprecated</span>}</span>
+      </>
+    );
   if (command)
     return (
       <>
