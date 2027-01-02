@@ -15,3 +15,21 @@ Function AfterWelcome
     Abort
   ${EndIf}
 FunctionEnd
+
+; Add the install directory to the current user's PATH without truncating long PATH values or expanding %VARS%.
+!macro NSIS_HOOK_POSTINSTALL
+  System::Call 'Kernel32::SetEnvironmentVariable(t "VW_INSTDIR", t "$INSTDIR")'
+  nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -Command "$$d=$$env:VW_INSTDIR.TrimEnd([char]92);$$k=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment',$$true);if($$k){$$cur=$$k.GetValue('Path','',[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames);$$p=@($$cur-split ';'|Where-Object{$$_.Trim()});if(-not($$p|Where-Object{$$_.Trim().TrimEnd([char]92)-ieq $$d})){$$k.SetValue('Path',(($$p+$$d)-join ';'),[Microsoft.Win32.RegistryValueKind]::ExpandString)};$$k.Close()}"`
+  Pop $0
+  System::Call 'User32::SendNotifyMessageW(p 0xFFFF, i 0x001A, p 0, w "Environment")'
+!macroend
+
+; Remove the install directory from the current user's PATH on full uninstall (keep during /UPDATE).
+!macro NSIS_HOOK_POSTUNINSTALL
+  ${If} $UpdateMode <> 1
+    System::Call 'Kernel32::SetEnvironmentVariable(t "VW_INSTDIR", t "$INSTDIR")'
+    nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -Command "$$d=$$env:VW_INSTDIR.TrimEnd([char]92);$$k=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment',$$true);if($$k){$$cur=$$k.GetValue('Path','',[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames);$$p=@($$cur-split ';'|Where-Object{$$_.Trim()-and($$_.Trim().TrimEnd([char]92)-ine $$d)});if($$p.Count -gt 0){$$k.SetValue('Path',($$p-join ';'),[Microsoft.Win32.RegistryValueKind]::ExpandString)}else{$$k.DeleteValue('Path',$$false)};$$k.Close()}"`
+    Pop $0
+    System::Call 'User32::SendNotifyMessageW(p 0xFFFF, i 0x001A, p 0, w "Environment")'
+  ${EndIf}
+!macroend

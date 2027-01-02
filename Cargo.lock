@@ -4701,7 +4701,7 @@ dependencies = [
 
 [[package]]
 name = "vw-docs"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -4711,7 +4711,7 @@ dependencies = [
 
 [[package]]
 name = "vw-docs-core"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -4730,7 +4730,7 @@ dependencies = [
 
 [[package]]
 name = "vw-docs-viewer"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "gio",
  "gtk",

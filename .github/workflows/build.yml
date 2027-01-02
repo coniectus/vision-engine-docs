@@ -57,6 +57,10 @@ jobs:
       - name: Test the desktop policies
         run: cargo test --locked -p vw-docs-viewer
 
+      - name: Build the command line tool
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        run: cargo build --release --locked -p vw-docs
+
       - name: Build the app and its installer
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         working-directory: viewer
@@ -67,13 +71,10 @@ jobs:
           # The app only accepts an update that was signed with this key.
           $sign = [bool]$env:TAURI_SIGNING_PRIVATE_KEY
           if (-not $sign -and $env:GITHUB_REF -like 'refs/tags/*') { throw 'The key that signs updates is missing.' }
-          # The installed copy carries the licenses of the parts by others too.
-          $texts = [ordered]@{ '../../LICENSE' = 'LICENSE'; '../../NOTICE.md' = 'NOTICE.md'; '../../licenses' = 'licenses' }
-          @{ bundle = @{ createUpdaterArtifacts = $sign; resources = $texts } } | ConvertTo-Json -Depth 4 | Set-Content signing.json
+          # The installed copy carries vw-docs.exe alongside the app, plus the third-party licenses.
+          $files = [ordered]@{ '../../target/release/vw-docs.exe' = 'vw-docs.exe'; '../../LICENSE' = 'LICENSE'; '../../NOTICE.md' = 'NOTICE.md'; '../../licenses' = 'licenses' }
+          @{ bundle = @{ createUpdaterArtifacts = $sign; resources = $files } } | ConvertTo-Json -Depth 4 | Set-Content signing.json
           npm run tauri build -- --bundles nsis --config signing.json
-      - name: Build the command line tool
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
-        run: cargo build --release --locked -p vw-docs
 
       - name: Collect the files
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')

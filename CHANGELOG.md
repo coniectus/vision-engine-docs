@@ -1,5 +1,9 @@
 # Changes
 
+## 0.10.1
+
+- The Windows installer (`-setup.exe`) now installs `vw-docs.exe` beside the app and adds it to your `PATH`, so `vw-docs mcp` works right away.
+
 ## 0.10.0
 
 New pages:
