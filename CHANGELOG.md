@@ -1,5 +1,9 @@
 # Changes
 
+## 0.10.2
+
+- Fixed a file-in-use error during Windows updates when `vw-docs.exe mcp` is already running in the background.
+
 ## 0.10.1
 
 - The Windows installer (`-setup.exe`) now installs `vw-docs.exe` beside the app and adds it to your `PATH`, so `vw-docs mcp` works right away.

@@ -17,11 +17,38 @@ Function AfterWelcome
 FunctionEnd
 
 ; Add the install directory to the current user's PATH without truncating long PATH values or expanding %VARS%.
+!macro NSIS_HOOK_PREINSTALL
+  Delete "$INSTDIR\vw-docs.exe.old"
+  ${If} ${FileExists} "$INSTDIR\vw-docs.exe"
+    ClearErrors
+    Delete "$INSTDIR\vw-docs.exe"
+    ${If} ${Errors}
+      ; A running MCP client keeps vw-docs.exe mapped; NTFS allows renaming it aside without killing live MCP sessions.
+      Rename "$INSTDIR\vw-docs.exe" "$INSTDIR\vw-docs.exe.old"
+    ${EndIf}
+  ${EndIf}
+!macroend
+
 !macro NSIS_HOOK_POSTINSTALL
+  ${If} ${FileExists} "$INSTDIR\vw-docs.exe.old"
+    Delete /REBOOTOK "$INSTDIR\vw-docs.exe.old"
+  ${EndIf}
   System::Call 'Kernel32::SetEnvironmentVariable(t "VW_INSTDIR", t "$INSTDIR")'
   nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -Command "$$d=$$env:VW_INSTDIR.TrimEnd([char]92);$$k=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment',$$true);if($$k){$$cur=$$k.GetValue('Path','',[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames);$$p=@($$cur-split ';'|Where-Object{$$_.Trim()});if(-not($$p|Where-Object{$$_.Trim().TrimEnd([char]92)-ieq $$d})){$$k.SetValue('Path',(($$p+$$d)-join ';'),[Microsoft.Win32.RegistryValueKind]::ExpandString)};$$k.Close()}"`
   Pop $0
   System::Call 'User32::SendNotifyMessageW(p 0xFFFF, i 0x001A, p 0, w "Environment")'
+!macroend
+
+!macro NSIS_HOOK_PREUNINSTALL
+  Delete /REBOOTOK "$INSTDIR\vw-docs.exe.old"
+  ${If} ${FileExists} "$INSTDIR\vw-docs.exe"
+    ClearErrors
+    Delete "$INSTDIR\vw-docs.exe"
+    ${If} ${Errors}
+      Rename "$INSTDIR\vw-docs.exe" "$INSTDIR\vw-docs.exe.old"
+      Delete /REBOOTOK "$INSTDIR\vw-docs.exe.old"
+    ${EndIf}
+  ${EndIf}
 !macroend
 
 ; Remove the install directory from the current user's PATH on full uninstall (keep during /UPDATE).

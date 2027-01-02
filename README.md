@@ -120,7 +120,7 @@ You do not have to take my word for the rest:
 - **The code is public.** Everything in the app is in this repository, and you can [build it yourself](#build-from-source).
 - **GitHub builds the downloads**, not my computer. Each file has a proof of which code it was made from. With the [GitHub command line](https://cli.github.com) you can check a file yourself:
   ```
-  gh attestation verify VisionEngineDocs-0.10.1-setup.exe --repo coniectus/vision-engine-docs
+  gh attestation verify VisionEngineDocs-0.10.2-setup.exe --repo coniectus/vision-engine-docs
   ```
 - **Checksums** are in `SHA256SUMS.txt` of each release.
 - **It needs no administrator rights on Windows.** It installs only for you, and the portable one installs nothing.
